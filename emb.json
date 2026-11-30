@@ -74,6 +74,23 @@
    "kind": "EMB",
    "cust": "Ego Restaurants",
    "stitches": 2000
+  },
+  "TIBARD|872107|Transfer": {
+   "co": "TIBARD",
+   "so": "872107",
+   "kind": "Transfer",
+   "cust": "Pizza Express Restaurants Ltd",
+   "wos": [
+    {
+     "path": "wo/TIB-872107-Transfer-TSUC301XS03-HHC_WO_E866114-3_Cap_HTBC64503-03.xlsx",
+     "name": "HHC_WO_E866114-3_Cap_HTBC64503-03.xlsx",
+     "at": "2026-11-30T12:26:00.833Z",
+     "by": "Admin",
+     "lines": [
+      "TIB-SO-162738831"
+     ]
+    }
+   ]
   }
  },
  "logos": [
@@ -86,7 +103,7 @@
    "stitchesAt": "2026-11-26T09:09:26.933Z"
   }
  ],
- "savedAt": "2026-11-26T12:21:37.955Z",
+ "savedAt": "2026-11-30T12:26:00.833Z",
  "users": [
   {
    "key": "emb",
@@ -128,9 +145,11 @@
     "emb",
     "logos",
     "settings",
-    "users"
+    "users",
+    "stock"
    ]
   }
  ],
- "ver": "0.5"
+ "ver": "0.6",
+ "manual": []
 }

@@ -31,12 +31,35 @@ pick, machine and done marks stay in the planner.
 - **EMB queue** (EMB room): every live job, picked first then by due date. Type the stitch count
   per garment (offered to remember against the job's logo, so the next order gets it), choose the
   machine (1 to 4 six heads, 5 single head, DTF twin or single press), mark **Done**.
-- **Done**: done jobs awaiting despatch, with undo.
+- **Done**: done jobs awaiting despatch, with undo; shows when a job's transfer stock was written off.
+- **Transfer stock** (v0.7): top, **Transfers to write off** for the warehouse: every Transfer job marked
+  Done whose transfer codes are *not* on the SO. Tick, **Write off ticked (CSV)** makes
+  `Transfer_WriteOff_<TIB|OH>_<n>lines_<date>.csv` in the Sage stock write-off layout (Location HOME,
+  Reference1 "Transfer", Reference2 = SO number, kept to 20 characters, category Manual Reduction; both
+  editable in Settings), after warning which codes go short for other open orders. Below, **Transfer
+  stock needed** for the buyer: every ID/TX code on an open transfer job against Sage free stock and on-PO,
+  oldest promised order first, so a shortfall shows what to buy. Jobs with no transfer code are listed for sales.
 - **Logos**: the logo memory (name, customer, placement, stitch count); images come in phase 3.
 - **Settings**: stitches per minute (900), set-up minutes per product (10), lead time in working
   days (Tibard 10, OH 7). Due date = Sage order date + lead time.
 
 Time estimate = garments x stitches / 900 + 10 min per product, shared over the machine's heads.
+
+## Transfer stock (how ID/TX codes leave Sage)
+Every Transfer job (Sage order or Stock EMB job) carries a **Transfer stock** block with one of three modes:
+- **On the SO**: the ID/TX codes are lines on the sales order (priced or at £0); Sage takes the stock at
+  despatch. Set automatically when the order has transfer lines. "SO short n" flags fewer transfers than garments.
+- **Not on the SO: write off at book-in**: the codes are not on the order (bought-in stock item printed
+  before it is stock, price included in the garment, or forgotten). Sales (or IT for stock jobs) type the
+  codes (Sage list of product-group-53 codes, codes remembered per customer, and any ID/TX number found in
+  the Sage free text are offered). The warehouse writes the stock off from the Transfer stock tab once the
+  job is Done. The job is remembered until written off, even after Sage shows the order despatched.
+- **Pre-printed, no transfer stock**: the garments came in already printed.
+A Sage transfer job with no transfer line is flagged **transfer code not on SO** on Orders (even once actioned)
+until sales choose a mode; it is not auto-actioned before then. The transfer codes print on the EMB WO (Excel),
+the printed WO and the pick list. In-house made garments with transfers stay with the Production Plan's DTF works orders.
+To see free stock for codes that are not on any order, the Order tracker's `ordertracker_live.sql` (1 Dec 2026
+version) adds STK rows for every product-group-53 code in both companies.
 
 ## Marks, the token and PINs
 Marks (actioned, picks, machine, done, printed), logos and users are kept in `emb.json` in this
@@ -53,8 +76,12 @@ EMB manager 1111, Sales office 2222, Warehouse 3333, Admin 0000 - change them st
 wo{path,name,at,by}, printedAt, pickPrintedAt, picks{lineKey:{qty,at,by}}, machine, machineAt,
 doneAt/By. `logos[]`: name, acct, cust, place, stitches, stitchesAt, file (phase 3).
 Works order files: `wo/<TIB|OH>-<SO>-<kind>-<file name>`. `users[]`: key, name, edits[], pinHash.
+Transfer stock (v0.7): `jobs[key].trMode` (so | writeoff | none), `trModeAt/By`, `transfers[]` = {code, desc, qty, at, by}
+(typed codes only; SO lines are read from the paste), `trOffAt/By/File` once the write-off file is made.
+`tcodes[]` = {co, acct, cust, code, desc, at}: transfer codes remembered per customer.
 
 ## Changelog
+- v0.7 (1 Dec 2026) Transfer stock: each Transfer job says how its ID/TX stock leaves Sage (on the SO / write off at book-in / pre-printed); "transfer code not on SO" flag for sales; transfer codes on the WO, print and pick list; new Transfer stock tab with the warehouse's write-off CSV (Sage layout, one file per company, short-stock warning) and the buyer's needs-vs-free-stock list; transfer codes remembered per customer (`tcodes[]`); write-off location and category in Settings. Needs the 1 Dec 2026 `ordertracker_live.sql` for free stock of codes not on orders.
 - v0.6 (26 Nov 2026) EMB queue shows every actioned job (not only picked), with tick boxes + Print ticked WOs, machine select or split between machines (stitch count required first; `jobs[key].machines` = {machine id: qty}, old `machine` still read). Flags: Orders shows "promise too soon" when the Sage promise date is inside the EMB lead time; EMB queue flags a promise date changed after actioning (`promisedAt` stored on actioning, OK button updates it). "Upload for all garments" needs the tick. Production Plan special makes with branding and EMB-only stock works orders join the queue / pick list. New Stock EMB tab (after Actioned; area `stock`) for IT to create EMB/transfer jobs on bought-in stock, codes picked from the Sage list; stored in `manual[]`, job key `man|<id>`.
 - v0.5 (25 Nov 2026) EMB WO (Excel): the job's works order downloads as an editable .xlsx in the embroidery form layout (ExcelJS from cdnjs; logo image embedded where the app has one) for the sales office to edit and upload back. Only actioned jobs reach the Pick list.
 - v0.4 (25 Nov 2026) Actioned tab with Undo; works order files per garment (or one for all with the tick); a job is actioned when every garment has a file, or logo + placement are saved, or Mark actioned is pressed. `jobs[key].wos[]` = {path,name,at,by,lines[]} (an old `wo` is read as covering every garment).

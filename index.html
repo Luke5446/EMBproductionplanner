@@ -44,6 +44,7 @@ td.num,th.num{text-align:right}
 .field label{display:block;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
 .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-size:13px;font-family:inherit;background:#fff}
 .field textarea{min-height:56px}
+.trbox{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff}.trhd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.trmodes{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:13px}.trmodes label{display:flex;gap:5px;align-items:center}.tradd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.tradd input{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px}
 .sagetxt{font-size:12px;color:#4b2e9c;background:#f3effd;border-radius:5px;padding:3px 7px;margin-top:3px;display:inline-block}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .muted{color:var(--mut);font-size:12px}
@@ -92,8 +93,13 @@ td.num,th.num{text-align:right}
    from BinFinder, ready-to-pick list with bulk pick-doc print = Picking; planner works orders pull logo and placement
    from the planner's style master.
    Reads: Order tracker data.json (raw Sage paste), Production Plan data.json + style master, Stock Planner data.json,
-   Tibard-Cutlog warehouse.json, BinFinder stock.csv. Writes emb.json and wo/ files in this repo with the PC's token. */
-const VER='0.6';
+   Tibard-Cutlog warehouse.json, BinFinder stock.csv. Writes emb.json and wo/ files in this repo with the PC's token.
+   v0.7 (1 Dec 2026): transfer stock. Every Transfer job says how its ID/TX transfer stock leaves Sage: on the SO (Sage
+   reduces it at despatch), not on the SO (the warehouse writes it off when the job is booked in), or pre-printed garments
+   (no transfer stock used). Jobs with no transfer code on the SO are flagged for the sales office. New Transfer stock tab:
+   what every open job needs against Sage free stock for the buyer, and the warehouse's "Transfers to write off" list that
+   makes the Sage write-off CSV (one per company) after checking what other orders still need the same code. */
+const VER='0.7';
 const SOP_URL='https://luke5446.github.io/SOPtracker/data.json';
 const PP_URL='https://luke5446.github.io/Tibard-Productionplan/data.json';
 const PP_HTML='https://luke5446.github.io/Tibard-Productionplan/index.html';
@@ -108,7 +114,7 @@ let USER=lsGet(LS_USER,null);   // the signed-in user on this PC: {key,name,edit
 // a share link ...#token=XXXX puts the token on this PC and clears the address bar
 (function(){const m=/[#&]token=([^&]+)/.exec(location.hash||'');if(m){try{localStorage.setItem(LS_TOKEN,decodeURIComponent(m[1]))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
 const MACHINES=[{id:'1',name:'Machine 1',heads:6},{id:'2',name:'Machine 2',heads:6},{id:'3',name:'Machine 3',heads:6},{id:'4',name:'Machine 4',heads:6},{id:'5',name:'Machine 5 (single head)',heads:1},{id:'DTF2',name:'DTF twin press',heads:2},{id:'DTF1',name:'DTF single press',heads:1}];
-const DEF_SET={spm:900,setup:10,leadTib:10,leadOH:7};
+const DEF_SET={spm:900,setup:10,leadTib:10,leadOH:7,woLoc:'HOME',woCat:'Manual Reduction'};
 let SET=Object.assign({},DEF_SET,lsGet(LS_SET,{}));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -176,7 +182,7 @@ function tagEmbLines(o){
 
 /* ── feeds ─────────────────────────────────────────────────────────────── */
 let SOP={ok:false,err:'',ts:'',so:[],po:[],stk:[],txt:[]}, PP={ok:false,err:'',wos:[],all:[],savedAt:''}, SP={ok:false,cPOs:[]}, WH={ok:false,err:'',entries:[]}, BIN={ok:false,map:new Map()}, BRAND={ok:false,styles:[],at:0};
-let OWN={ok:false,err:'',sha:null,jobs:{},logos:[],users:[],manual:[],savedAt:'',source:''};
+let OWN={ok:false,err:'',sha:null,jobs:{},logos:[],users:[],manual:[],tcodes:[],savedAt:'',source:''};
 let JOBS=[],TAB=lsGet(LS_TAB,'orders'),OPEN=null,FILTER={co:'',q:'',tile:'',user:'',all:false},TICK=new Set();
 function getJSON(url){return fetch(url+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
 function loadAll(force){
@@ -200,7 +206,7 @@ function styleFor(code){
     const re=new RegExp('^'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace('\\-\\-','([A-Z0-9]{1,4}?)').replace('--','([A-Z0-9]{1,4}?)')+'$');if(re.test(code))return st}}
   return null;
 }
-function ownApply(j,sha,src){OWN.ok=true;OWN.err='';OWN.sha=sha||null;OWN.jobs=j.jobs||{};OWN.logos=j.logos||[];OWN.users=(j.users&&j.users.length)?j.users:DEFAULT_USERS;OWN.manual=j.manual||[];OWN.savedAt=j.savedAt||'';OWN.source=src;
+function ownApply(j,sha,src){OWN.ok=true;OWN.err='';OWN.sha=sha||null;OWN.jobs=j.jobs||{};OWN.logos=j.logos||[];OWN.users=(j.users&&j.users.length)?j.users:DEFAULT_USERS;OWN.manual=j.manual||[];OWN.tcodes=j.tcodes||[];OWN.savedAt=j.savedAt||'';OWN.source=src;
   if(USER){const u=OWN.users.find(x=>x.key===USER.key);if(!u){USER=null;lsSet(LS_USER,null)}else{USER={key:u.key,name:u.name,edits:u.edits||[]};lsSet(LS_USER,USER)}}}
 function ownLoad(){
   const tok=token();
@@ -262,7 +268,7 @@ function ownSave(message,mutate,cb,attempt){
   fetch(OWN_API+OWN_FILE+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'})
     .then(r=>{if(r.status===404)return{empty:true};if(r.status>=500&&attempt<4){again();return null}if(!r.ok)throw new Error('GitHub said '+r.status);return r.json()})
     .then(j=>{if(!j)return null;
-      const d=j.empty?{jobs:{},logos:[]}:JSON.parse(b64d(j.content)),sha=j.empty?null:j.sha;d.jobs=d.jobs||{};d.logos=d.logos||[];if(!d.users||!d.users.length)d.users=JSON.parse(JSON.stringify(DEFAULT_USERS));d.manual=d.manual||[];
+      const d=j.empty?{jobs:{},logos:[]}:JSON.parse(b64d(j.content)),sha=j.empty?null:j.sha;d.jobs=d.jobs||{};d.logos=d.logos||[];if(!d.users||!d.users.length)d.users=JSON.parse(JSON.stringify(DEFAULT_USERS));d.manual=d.manual||[];d.tcodes=d.tcodes||[];
       const adm=d.users.find(u=>u.key==='admin');if(adm)AREAS.forEach(a=>{if(!adm.edits.includes(a[0]))adm.edits.push(a[0])});
       if(mutate(d)===false){ownApply(d,sha,'api');if(cb)cb(true);return null}
       d.savedAt=new Date().toISOString();d.app='EMB production';d.ver=VER;
@@ -344,7 +350,7 @@ function build(){
       const st=liveGarms.map(l=>styleFor(l.code)).find(Boolean);
       const j={key:jk,src:'sage',kind,co:o.co,doc:o.doc,cust:custName(o),acct:o.acct,ref:o.ref,user:o.user,promised:pd(o.promised),added,due:addWorkDays(added,lead),hold:o.hold,
         lines:liveGarms.map(l=>({key:l.key,pkey:l.pkey,code:l.code,base:l.base,desc:l.desc,qty:l.q1,out:l.out,txt:l.embTxt,free:l.stk?l.stk.free:null,sources:l.sources,bin:BIN.map.get(l.base)||BIN.map.get(l.code)||''})),
-        markers:markers.map(l=>({code:l.code,desc:l.desc,qty:l.q1})),sageTxt:[...new Set(garms.flatMap(l=>l.embTxt))],own:OWN.jobs[jk]||{},style:st};
+        markers:markers.map(l=>({code:l.code,desc:l.desc,qty:l.q1,out:l.out})),sageTxt:[...new Set(garms.flatMap(l=>l.embTxt))],own:OWN.jobs[jk]||{},style:st};
       JOBS.push(j);
     });
   });
@@ -410,6 +416,8 @@ function status(j){
     j.missing=[];const noWo=j.lines.filter(l=>!l.wos.length);
     if(noWo.length){if(!j.logo)j.missing.push('logo');if(!j.place)j.missing.push('placement');if(j.missing.length&&noWo.length<j.lines.length)j.missing=noWo.map(l=>'WO for '+l.code)}
   }else{j.actioned=true;j.missing=[];if(j.src==='planner')j.notes=j.notes||'Works order in the Production Plan'}
+  transferStatus(j);
+  if(j.src==='sage'&&j.trNeed)j.missing.push(j.trNeed);
   // sales flag: the Sage promise date is inside the EMB lead time (sales forgot to move it past the plain-goods lead time)
   j.shortPromise=j.src==='sage'&&!j.doneAt&&!!j.promised&&j.promised<j.due;
   const picked=j.lines.filter(l=>l.picked).length;
@@ -433,16 +441,37 @@ function status(j){
   j.minutesBy={};Object.keys(j.machines).forEach(id=>j.minutesBy[id]=mins(id));
   j.minutes=j.stitches>0?(Object.keys(j.machines).length?Object.values(j.minutesBy).reduce((a,b)=>a+b,0):mins('')):0;
 }
+/* ── transfer stock: how a Transfer job's ID/TX stock leaves Sage ──────────
+   trMode  so       the transfer codes are lines on the SO (with or without a price): Sage reduces them at despatch
+           writeoff the codes are not on the SO (bought-in stock items, or sales forgot): the warehouse writes them off at book-in
+           none     the garments came in already printed: no transfer stock is used
+   j.transfers = [{code,desc,qty,src:'so'|'typed'}]; typed ones are kept in jobs[key].transfers, the mode in jobs[key].trMode */
+const isTrCode=c=>/^(ID|TX)\d/.test(c||'');
+function transferStatus(j){
+  j.transfers=[];j.trMode='';j.trNeed='';j.trShort=0;j.trOff=null;
+  if(j.kind!=='Transfer'||j.src==='planner')return;
+  const o=j.own||{};
+  const soCodes=(j.markers||[]).map(m=>({code:m.code,desc:m.desc,qty:m.qty,out:m.out==null?m.qty:m.out,src:'so'}));
+  const typed=(o.transfers||[]).filter(t=>t.code).map(t=>({code:t.code,desc:t.desc||'',qty:+t.qty||0,out:+t.qty||0,src:'typed'}));
+  j.trMode=o.trMode||(soCodes.length?'so':j.src==='manual'?'writeoff':'');
+  j.transfers=j.trMode==='so'?soCodes.concat(typed):j.trMode==='writeoff'?typed:[];
+  const garments=j.lines.reduce((a,l)=>a+(l.qty||0),0);
+  if(!j.trMode)j.trNeed='transfer code not on SO';
+  else if(j.trMode!=='none'&&!j.transfers.length)j.trNeed='transfer code';
+  else if(j.trMode==='so'){const n=j.transfers.reduce((a,t)=>a+t.qty,0);if(n<garments)j.trShort=garments-n}
+  j.trOff=o.trOffAt?{at:o.trOffAt,by:o.trOffBy||'',file:o.trOffFile||''}:null;
+}
+const trCell=j=>j.kind!=='Transfer'||j.src==='planner'?'':j.trNeed?`<div><span class="pill p-new" title="Sales office: say which transfer codes this job uses (open the job)">${esc(j.trNeed)}</span></div>`:j.trMode==='none'?'<div class="muted">pre-printed · no transfer stock</div>':j.transfers.map(t=>`<div class="muted"><span class="code">${esc(t.code)}</span> × ${t.out}</div>`).join('')+(j.trMode==='writeoff'?`<div><span class="pill ${j.trOff?'p-done':'p-tr'}" title="${j.trOff?'Written off '+esc(fdt(j.trOff.at)):'Not on the SO: the warehouse writes the transfer stock off when the job is booked in'}">${j.trOff?'written off':'write off at book-in'}</span></div>`:'')+(j.trShort?`<div><span class="pill p-new" title="The SO carries fewer transfers than garments">SO short ${j.trShort} transfer${j.trShort>1?'s':''}</span></div>`:'');
 const STATUS_PILL={ready:['Ready to pick','p-ready'],production:['In production','p-wo'],waiting:['Waiting on stock','p-short'],picking:['Picking','p-conf'],part:['Part picked','p-part'],picked:['Picked','p-pick'],machine:['On machine','p-mach'],done:['Done','p-done']};
 const pill=s=>{const p=STATUS_PILL[s]||[s,'p-grey'];return `<span class="pill ${p[1]}">${p[0]}</span>`};
 const kindPill=k=>`<span class="pill ${k==='EMB'?'p-emb':'p-tr'}">${k}</span>`;
 const waitText=l=>(l.wait||[]).map(x=>x.t==='wo'?`WO ${esc(x.ref)}${x.due?' due '+fdl(pd(x.due)):''}`:x.t==='smpend'?'special make, no WO yet':x.t==='po'?`PO ${esc(x.ref)}${x.sup?' '+esc(x.sup):''}${x.date?' due '+fdl(pd(x.date)):''}`:x.t==='cont'?`container ${esc(x.ref)}${x.date?' '+fdl(pd(x.date)):''}`:x.t==='hold'?'order on hold':'nothing on order').join(', ');
 
 /* ── render ─────────────────────────────────────────────────────────────── */
-const TABS=[['orders','Orders'],['actioned','Actioned'],['stock','Stock EMB'],['pick','Pick list'],['emb','EMB queue'],['done','Done'],['logos','Logos'],['settings','Settings']];
+const TABS=[['orders','Orders'],['actioned','Actioned'],['stock','Stock EMB'],['pick','Pick list'],['emb','EMB queue'],['done','Done'],['transfers','Transfer stock'],['logos','Logos'],['settings','Settings']];
 function render(){
   const live=JOBS.filter(j=>j.status!=='done');
-  const counts={orders:live.filter(j=>j.src==='sage'&&!j.actioned).length,pick:live.filter(j=>j.status==='ready'&&j.actioned).length,emb:live.filter(j=>j.actioned&&(j.promiseChanged||(!j.machine&&j.pickState==='all'))).length};
+  const counts={orders:live.filter(j=>j.src==='sage'&&!j.actioned).length,pick:live.filter(j=>j.status==='ready'&&j.actioned).length,emb:live.filter(j=>j.actioned&&(j.promiseChanged||(!j.machine&&j.pickState==='all'))).length,transfers:trToWriteOff().length+JOBS.filter(j=>j.trNeed).length};
   document.getElementById('nav').innerHTML=TABS.map(([id,n])=>`<button class="${TAB===id?'on':''}" onclick="go('${id}')">${n}${counts[id]?`<span class="badge">${counts[id]}</span>`:''}</button>`).join('');
   const info=[];if(SOP.ok)info.push('Sage paste '+fdt(SOP.ts));if(OWN.source==='api')info.push('this PC can save');else if(canWrite()&&OWN.err)info.push('GitHub read failed: '+OWN.err);
   document.getElementById('hdrInfo').textContent=info.join(' · ');
@@ -452,7 +481,7 @@ function render(){
   if(!SOP.ok)h+=`<div class="err">The Order tracker's data could not be read${SOP.err?' ('+esc(SOP.err)+')':''}. Jobs come from its daily Sage paste.</div>`;
   if(!PP.ok)h+=`<div class="warn">Production Plan not read${PP.err?' ('+esc(PP.err)+')':''}: works orders are missing.</div>`;
   if(!OWN.ok&&OWN.err)h+=`<div class="warn">emb.json not read (${esc(OWN.err)}): marks made on this app are not shown.</div>`;
-  h+=({orders:renderOrders,actioned:renderActioned,pick:renderPick,stock:renderStock,emb:renderEmb,done:renderDone,logos:renderLogos,settings:renderSettings}[TAB]||renderOrders)();
+  h+=({orders:renderOrders,actioned:renderActioned,pick:renderPick,stock:renderStock,emb:renderEmb,done:renderDone,transfers:renderTransfers,logos:renderLogos,settings:renderSettings}[TAB]||renderOrders)();
   document.getElementById('main').innerHTML=h;
 }
 // re-render while typing in the search box without losing the cursor
@@ -476,12 +505,12 @@ const logoCell=j=>`${j.logoImg?`<img class="logoimg" src="${esc(j.logoImg)}" sty
 function renderOrders(){
   const base=applyFilter(JOBS.filter(j=>j.status!=='done'&&j.src==='sage'&&(!FILTER.user||j.user===FILTER.user)));
   const users=[...new Set(JOBS.filter(j=>j.src==='sage').map(j=>j.user).filter(Boolean))].sort();
-  const show=FILTER.all?base:base.filter(j=>!j.actioned);
+  const show=FILTER.all?base:base.filter(j=>!j.actioned||j.trNeed);   // v0.7: an actioned transfer job with no transfer code comes back until sales say
   const extra=`<select onchange="FILTER.user=this.value;render()"><option value="">Every sales person</option>${users.map(u=>`<option ${FILTER.user===u?'selected':''}>${esc(u)}</option>`).join('')}</select>
    <label><input type="checkbox" class="chk" ${FILTER.all?'checked':''} onchange="FILTER.all=this.checked;render()"> show actioned too</label>`;
   return `<div class="card"><h2>Orders needing action <span class="r">${show.length} of ${base.length} jobs · sales office</span></h2>${filterBar(extra)}
   <table><thead><tr><th>Order</th><th>Customer · put on by</th><th>Job</th><th>Garments</th><th>Sage says</th><th>Missing</th><th>Due</th><th>Stock</th></tr></thead><tbody>
-  ${show.map(j=>jobRow(j,j=>`<td>${soCell(j)}</td><td>${esc(j.cust)}<div class="muted">${esc(j.ref)}</div><div class="muted">${esc(j.user)}</div></td><td>${kindPill(j.kind)}${logoCell(j)}${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">${esc(x.name.length>28?x.name.slice(0,25)+'…':x.name)} ↗</a></div>`).join('')}</td><td>${linesCell(j)}</td><td>${j.sageTxt.map(t=>`<div class="sagetxt">${esc(t)}</div>`).join('')||`<span class="muted">${j.markers.map(m=>esc(m.desc)).join('; ')||'order ref only'}</span>`}</td><td>${j.actioned?'<span class="pill p-done">actioned</span>':j.missing.map(m=>`<span class="pill p-new">${m}</span>`).join(' ')}${j.shortPromise?`<div><span class="pill p-late" title="The Sage promise date is inside the EMB lead time: change it, or warn the EMB room">promise too soon</span></div>`:''}</td><td>${dueCell(j)}</td><td>${pill(j.status)}</td>`,8)).join('')||'<tr><td colspan="8" class="msg">Nothing needs action.</td></tr>'}</tbody></table>
+  ${show.map(j=>jobRow(j,j=>`<td>${soCell(j)}</td><td>${esc(j.cust)}<div class="muted">${esc(j.ref)}</div><div class="muted">${esc(j.user)}</div></td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">${esc(x.name.length>28?x.name.slice(0,25)+'…':x.name)} ↗</a></div>`).join('')}</td><td>${linesCell(j)}</td><td>${j.sageTxt.map(t=>`<div class="sagetxt">${esc(t)}</div>`).join('')||`<span class="muted">${j.markers.map(m=>esc(m.desc)).join('; ')||'order ref only'}</span>`}</td><td>${j.actioned?'<span class="pill p-done">actioned</span>':j.missing.map(m=>`<span class="pill p-new">${m}</span>`).join(' ')}${j.shortPromise?`<div><span class="pill p-late" title="The Sage promise date is inside the EMB lead time: change it, or warn the EMB room">promise too soon</span></div>`:''}</td><td>${dueCell(j)}</td><td>${pill(j.status)}</td>`,8)).join('')||'<tr><td colspan="8" class="msg">Nothing needs action.</td></tr>'}</tbody></table>
   <div class="status"><b>promise too soon</b> = the Sage promise date is before the EMB lead time (order date + ${SET.leadTib} working days Tibard, ${SET.leadOH} OH): move the promise date in Sage or warn the EMB room. A job needs action until every garment has a works order file, or a logo and placement are typed and saved. Open a job to upload one file for all garments, or one per garment when the logos differ. Actioned jobs move to the Actioned tab, where Undo brings them back.</div></div>`;
 }
 function renderActioned(){
@@ -490,7 +519,7 @@ function renderActioned(){
   const w=can('orders');
   return `<div class="card"><h2>Actioned orders <span class="r">${list.length} jobs · newest first; Undo puts a job back on the Orders tab</span></h2>${filterBar(`<select onchange="FILTER.user=this.value;render()"><option value="">Every sales person</option>${users.map(u=>`<option ${FILTER.user===u?'selected':''}>${esc(u)}</option>`).join('')}</select>`)}
   <table><thead><tr><th>Order</th><th>Customer · put on by</th><th>Job</th><th>Garments</th><th>Works order files</th><th>Actioned</th><th>Stock</th><th></th></tr></thead><tbody>
-  ${list.map(j=>jobRow(j,j=>`<td>${soCell(j)}</td><td>${esc(j.cust)}<div class="muted">${esc(j.ref)}</div><div class="muted">${esc(j.user)}</div></td><td>${kindPill(j.kind)}${logoCell(j)}${j.place?`<div class="muted clip" title="${esc(j.place)}">${esc(j.place)}</div>`:''}</td><td>${linesCell(j)}</td><td>${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">${esc(x.name)} ↗</a></div>`).join('')||'<span class="muted">logo and placement typed</span>'}</td><td>${fdt(j.own.actionedAt)}${j.own.actionedBy?'<div class="muted">'+esc(j.own.actionedBy)+'</div>':''}</td><td>${pill(j.status)}</td><td onclick="event.stopPropagation()">${w?`<button class="btn btn-grey btn-sm" onclick="unaction('${esc(j.key)}')">Undo</button>`:''}</td>`,8)).join('')||'<tr><td colspan="8" class="msg">Nothing actioned yet.</td></tr>'}</tbody></table></div>`;
+  ${list.map(j=>jobRow(j,j=>`<td>${soCell(j)}</td><td>${esc(j.cust)}<div class="muted">${esc(j.ref)}</div><div class="muted">${esc(j.user)}</div></td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}${j.place?`<div class="muted clip" title="${esc(j.place)}">${esc(j.place)}</div>`:''}</td><td>${linesCell(j)}</td><td>${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">${esc(x.name)} ↗</a></div>`).join('')||'<span class="muted">logo and placement typed</span>'}</td><td>${fdt(j.own.actionedAt)}${j.own.actionedBy?'<div class="muted">'+esc(j.own.actionedBy)+'</div>':''}</td><td>${pill(j.status)}</td><td onclick="event.stopPropagation()">${w?`<button class="btn btn-grey btn-sm" onclick="unaction('${esc(j.key)}')">Undo</button>`:''}</td>`,8)).join('')||'<tr><td colspan="8" class="msg">Nothing actioned yet.</td></tr>'}</tbody></table></div>`;
 }
 function jobDetail(j){
   const o=j.own||{};const w=(can('orders')&&j.src==='sage')||(can('stock')&&j.src==='manual');
@@ -503,6 +532,7 @@ function jobDetail(j){
    ${j.src!=='planner'&&w?`<div class="actions" style="margin-top:8px"><label><input type="checkbox" class="chk" id="f_same" ${j.lines.length>1?'':'checked'}> same works order for every garment</label><label class="btn btn-grey btn-sm" style="display:inline-block">Upload works order (all garments)<input type="file" style="display:none" onchange="uploadWO('${esc(j.key)}',this,'')"></label><span class="muted">or upload one per garment in the table</span></div>`:''}
    <table style="margin-top:10px"><thead><tr><th>Garment</th><th class="num">Ordered</th><th class="num">To go</th><th>Works order file</th><th>Bin</th><th>Stock</th><th>Picked</th><th>Sage text</th></tr></thead><tbody>
    ${j.lines.map(l=>`<tr><td><span class="code">${esc(l.code)}</span><div class="desc">${esc(l.desc)}</div></td><td class="num">${l.qty}</td><td class="num"><b>${l.out}</b></td><td>${(l.wos||[]).map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank">${esc(x.name)}</a>${w?` <a href="#" class="rm" onclick="event.preventDefault();removeWO('${esc(j.key)}','${esc(x.path)}')" title="Remove this file from the job">✕</a>`:''}</div>`).join('')}${j.src!=='planner'&&w?`<label class="btn btn-grey btn-sm" style="display:inline-block;margin-top:3px">Upload<input type="file" style="display:none" onchange="uploadWO('${esc(j.key)}',this,'${esc(l.key)}')"></label>`:j.src!=='planner'&&!(l.wos||[]).length?'<span class="muted">none</span>':''}</td><td>${l.bin?`<span class="bin">${esc(l.bin)}</span>`:''}</td><td>${l.onShelf?`<span class="pill p-stock">in stock${l.free!=null?' ('+l.free+' free)':''}</span>`:l.wait&&l.wait.length?`<span class="pill ${l.wait.every(x=>x.t==='wo'||x.t==='smpend')?'p-wo':'p-short'}">${esc(waitText(l))}</span>${l.free!=null?`<div class="muted">${l.free} free</div>`:''}`:'<span class="muted">–</span>'}</td><td>${l.picked?`<span class="pill p-pick">${l.pickedQty||l.out} picked</span> <span class="muted">${fdt(l.pickedAt)}</span>`:'<span class="muted">–</span>'}</td><td>${(l.txt||[]).map(t=>`<div class="sagetxt">${esc(t)}</div>`).join('')}</td></tr>`).join('')}</tbody></table>
+   ${transferBox(j,w)}
    <div class="actions">`;
   if(j.src==='manual'){h+=`<button class="btn btn-grey" onclick="excelWO('${esc(j.key)}')">EMB WO (Excel)</button><span class="muted">Stock job made ${fdt(j.manual.createdAt)}${j.manual.by?' by '+esc(j.manual.by):''}.</span>`}
   else if(j.src==='sage'){
@@ -523,7 +553,7 @@ function saveJob(k){
   const v={logo:val('f_logo'),place:val('f_place'),colours:val('f_col'),notes:val('f_notes')};
   ownSave('EMB job '+j.doc+' '+j.kind+' updated',d=>{
     const e=d.jobs[k]||{};Object.assign(e,v,{co:j.co,so:j.doc,kind:j.kind,cust:j.cust});
-    const covered=j.lines.every(l=>l.wos.length);if((covered||(v.logo&&v.place))&&!e.actionedAt){e.actionedAt=new Date().toISOString();e.actionedBy=who();e.promisedAt=iso(j.promised)}
+    const covered=j.lines.every(l=>l.wos.length);if((covered||(v.logo&&v.place))&&!j.trNeed&&!e.actionedAt){e.actionedAt=new Date().toISOString();e.actionedBy=who();e.promisedAt=iso(j.promised)}
     if(v.logo&&!d.logos.some(l=>l.name.toLowerCase()===v.logo.toLowerCase()))d.logos.push({name:v.logo,acct:j.acct,cust:j.cust,place:v.place,stitches:0,at:new Date().toISOString()});
     d.jobs[k]=e;return true;
   },ok=>{if(ok){build();render()}});
@@ -565,7 +595,7 @@ function renderPick(){
   const w=can('pick');
   const ready=all.filter(j=>j.status==='ready'),picking=all.filter(j=>j.status==='picking'||j.status==='part'),prod=all.filter(j=>j.status==='production'),wait=all.filter(j=>j.status==='waiting');
   const ticked=[...TICK].filter(k=>ready.some(j=>j.key===k));
-  const lineRows=(j,showPick)=>j.lines.map((l,i)=>`<tr ${i===0?'style="border-top:2px solid var(--line)"':''}>${i===0?`<td rowspan="${j.lines.length}">${showPick==='tick'?`<input type="checkbox" class="chk" ${TICK.has(j.key)?'checked':''} onchange="tick('${esc(j.key)}',this.checked)"> `:''}${soCell(j)}<div style="margin-top:4px">${pill(j.status)}${j.actioned?'':' <span class="pill p-new">sales to action</span>'}</div><div style="margin-top:6px"><button class="btn btn-grey btn-sm" onclick="printPick(['${esc(j.key)}'])">${j.pickPrinted?'Reprint':'Print pick list'}</button></div></td><td rowspan="${j.lines.length}">${esc(j.cust)}<div class="muted">${esc(j.ref)}</div></td><td rowspan="${j.lines.length}">${kindPill(j.kind)}${logoCell(j)}</td>`:''}
+  const lineRows=(j,showPick)=>j.lines.map((l,i)=>`<tr ${i===0?'style="border-top:2px solid var(--line)"':''}>${i===0?`<td rowspan="${j.lines.length}">${showPick==='tick'?`<input type="checkbox" class="chk" ${TICK.has(j.key)?'checked':''} onchange="tick('${esc(j.key)}',this.checked)"> `:''}${soCell(j)}<div style="margin-top:4px">${pill(j.status)}${j.actioned?'':' <span class="pill p-new">sales to action</span>'}</div><div style="margin-top:6px"><button class="btn btn-grey btn-sm" onclick="printPick(['${esc(j.key)}'])">${j.pickPrinted?'Reprint':'Print pick list'}</button></div></td><td rowspan="${j.lines.length}">${esc(j.cust)}<div class="muted">${esc(j.ref)}</div></td><td rowspan="${j.lines.length}">${kindPill(j.kind)}${logoCell(j)}${trCell(j)}</td>`:''}
     <td><span class="code">${esc(l.base||l.code)}</span>${l.base&&l.base!==l.code?` <span class="muted">→ ${esc(l.code)}</span>`:''}<div class="desc">${esc(l.desc)}</div></td><td class="num"><b>${l.out}</b></td><td>${l.bin?`<span class="bin">${esc(l.bin)}</span>`:'<span class="muted">–</span>'}</td>
     <td>${l.onShelf?`<span class="pill p-stock">in stock</span>${l.free!=null?`<div class="muted">${l.free} free</div>`:''}`:`<span class="pill ${l.wait.every(x=>x.t==='wo'||x.t==='smpend')?'p-wo':'p-short'}">${esc(waitText(l))||'short'}</span>${l.free!=null?`<div class="muted">${l.free} free</div>`:''}`}</td>
     <td>${l.picked?`<span class="pill p-pick">picked</span> <span class="muted">${fdt(l.pickedAt)}</span>${w&&!l.logPicked?` <button class="btn btn-grey btn-sm" onclick="pickLine('${esc(j.key)}','${esc(l.key)}',0)">Undo</button>`:''}`:(w?`<button class="btn btn-green btn-sm" onclick="pickLine('${esc(j.key)}','${esc(l.key)}',${l.out})">Picked</button>`:'<span class="muted">not picked</span>')}</td>
@@ -603,7 +633,7 @@ function printPick(keys){
 }
 function pickDoc(j){
   return `<div class="wop"><div class="hd"><div><h1>Pick list for ${j.kind==='EMB'?'embroidery':'transfer'}</h1><div>${j.co==='TIBARD'?'Tibard':'Oliver Harvey'} · printed ${fdt(new Date().toISOString())}</div></div><div class="k">${esc(j.src==='sage'?'SO '+j.doc:j.ref)}</div></div>
-  <div class="kv"><div><b>Customer</b> ${esc(j.cust)}</div><div><b>Order ref</b> ${esc(j.ref)}</div><div><b>Due in EMB</b> ${fdl(j.due)}</div><div><b>Promised</b> ${fdl(j.promised)}</div><div><b>Logo</b> ${esc(j.logo||'see EMB works order')}</div><div><b>Placement</b> ${esc(j.place||j.sageTxt.join(' / ')||'–')}</div></div>
+  <div class="kv"><div><b>Customer</b> ${esc(j.cust)}</div><div><b>Order ref</b> ${esc(j.ref)}</div><div><b>Due in EMB</b> ${fdl(j.due)}</div><div><b>Promised</b> ${fdl(j.promised)}</div><div><b>Logo</b> ${esc(j.logo||'see EMB works order')}</div><div><b>Placement</b> ${esc(j.place||j.sageTxt.join(' / ')||'–')}</div>${j.kind==='Transfer'&&j.src!=='planner'?`<div><b>Transfers</b> ${j.transfers.length?esc(j.transfers.map(t=>t.code+' × '+t.out).join(', ')):j.trMode==='none'?'pre-printed':'not given'}</div>`:''}</div>
   <table><thead><tr><th>Bin</th><th>Stock code</th><th>Description</th><th>Qty</th><th>Picked</th></tr></thead><tbody>${j.lines.slice().sort((a,b)=>(a.bin||'~').localeCompare(b.bin||'~')).map(l=>`<tr><td class="bigbin">${esc(l.bin||'?')}</td><td><b>${esc(l.base||l.code)}</b></td><td>${esc(l.desc)}</td><td style="text-align:right;font-size:16px"><b>${l.out}</b></td><td>${l.onShelf?'☐':'waiting: '+esc(waitText(l))}</td></tr>`).join('')}</tbody></table>
   ${j.notes&&j.src==='sage'?`<p style="margin-top:8px"><b>Notes:</b> ${esc(j.notes)}</p>`:''}
   <div class="sign"><div>Picked by / date</div><div>Handed to EMB / date</div><div>Checked</div></div></div>`;
@@ -627,7 +657,7 @@ function renderEmb(){
   ${changed?`<div class="err"><b>${changed} job${changed>1?'s have':' has'} a changed promise date</b> since the sales office actioned it. Each is flagged in the Due column with the old and new date; press OK once planned for it.</div>`:''}
   <div class="card"><h2>EMB queue <span class="r">${list.length} actioned jobs · picked first, then by due date</span><button class="btn btn-gold btn-sm" ${ticked.length?'':'disabled'} onclick="printJobs(${JSON.stringify(ticked).replace(/"/g,'&quot;')})">Print ${ticked.length} ticked WO${ticked.length===1?'':'s'}</button><button class="btn btn-grey btn-sm" onclick="embTickAll(${JSON.stringify(sorted.map(j=>j.key)).replace(/"/g,'&quot;')})">Tick all</button></h2>${filterBar()}
   <table><thead><tr><th></th><th>Order</th><th>Customer</th><th>Job</th><th>Garments</th><th>Picked</th><th>Due</th><th>Stitches</th><th class="num">Est. min</th><th>Machine</th><th></th></tr></thead><tbody>
-  ${sorted.map(j=>jobRow(j,j=>`<td onclick="event.stopPropagation()"><input type="checkbox" class="chk" ${EMB_TICK.has(j.key)?'checked':''} onchange="embTick('${esc(j.key)}',this.checked)"></td><td>${soCell(j)}${j.src==='manual'?' <span class="pill p-grey">stock job</span>':''}${j.src==='planner'&&!j.embOnly?' <span class="pill p-wo">special make</span>':''}</td><td>${esc(j.cust)}</td><td>${kindPill(j.kind)}${logoCell(j)}${j.place?`<div class="muted clip" title="${esc(j.place)}">${esc(j.place)}</div>`:''}${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">WO file ↗</a></div>`).join('')}</td><td>${linesCell(j)}</td>
+  ${sorted.map(j=>jobRow(j,j=>`<td onclick="event.stopPropagation()"><input type="checkbox" class="chk" ${EMB_TICK.has(j.key)?'checked':''} onchange="embTick('${esc(j.key)}',this.checked)"></td><td>${soCell(j)}${j.src==='manual'?' <span class="pill p-grey">stock job</span>':''}${j.src==='planner'&&!j.embOnly?' <span class="pill p-wo">special make</span>':''}</td><td>${esc(j.cust)}</td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}${j.place?`<div class="muted clip" title="${esc(j.place)}">${esc(j.place)}</div>`:''}${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">WO file ↗</a></div>`).join('')}</td><td>${linesCell(j)}</td>
    <td>${j.pickState==='all'?'<span class="pill p-pick">Picked</span>':j.pickState==='part'?'<span class="pill p-part">Part picked</span>':pill(j.status)}${j.shortLines&&j.pickState!=='all'?`<div class="muted">${j.shortLines} line${j.shortLines>1?'s':''} not on the shelf</div>`:''}</td>
    <td>${dueCell(j)}${j.promiseChanged?`<div><span class="pill p-late" title="The Sage promise date changed after the sales office actioned this job">promise ${fdl(j.promiseChanged.from)} → ${fdl(j.promiseChanged.to)}</span>${w?` <button class="btn btn-grey btn-sm" onclick="event.stopPropagation();ackPromise('${esc(j.key)}')">OK</button>`:''}</div>`:''}</td>
    <td onclick="event.stopPropagation()"><input type="number" min="0" style="width:80px;border:1px solid var(--line);border-radius:5px;padding:4px" value="${j.stitches||''}" ${w?'':'disabled'} onchange="setStitches('${esc(j.key)}',this.value)">${j.stitchesFrom==='memory'?'<div class="muted">from logo memory</div>':''}</td>
@@ -698,11 +728,125 @@ function stockCreate(){
   ownSave('Stock job '+m.kind+' '+(m.cust||'')+' '+(m.ref||''),d=>{d.manual.push(m);d.jobs['man|'+m.id]={co:m.co,so:m.ref,kind:m.kind,cust:m.cust,actionedAt:m.createdAt,actionedBy:m.by};return true},ok=>{if(ok){NEW_STOCK={co:NEW_STOCK.co,kind:NEW_STOCK.kind,cust:'',ref:'',lines:[]};build();render()}});
 }
 function stockRemove(id){if(!can('stock')||!confirm('Remove this stock job?'))return;ownSave('Stock job removed',d=>{const i=d.manual.findIndex(m=>m.id===id);if(i<0)return false;d.manual.splice(i,1);delete d.jobs['man|'+id];return true},ok=>{if(ok){build();render()}})}
+/* ── transfer stock on a job ────────────────────────────────────────────── */
+const TR_MODES=[['so','On the SO','The ID/TX codes are lines on this sales order (priced or at £0): Sage takes the stock at despatch.'],['writeoff','Not on the SO: write off at book-in','The codes are not on the order (bought-in stock item, price included, or forgotten): the warehouse writes the transfer stock off when the job is booked in.'],['none','Pre-printed, no transfer stock','The garments came in already printed; only a local shortfall would use transfer stock.']];
+function trCodeList(j){
+  // Sage transfer codes for this company (product group 53, from the paste) plus codes remembered for this customer
+  const m=new Map();
+  OWN.tcodes.filter(t=>t.co===j.co&&(t.acct&&t.acct===j.acct||(!t.acct&&t.cust&&t.cust===j.cust))).forEach(t=>m.set(t.code,t.desc||''));
+  SOP.stk.filter(x=>x.co===j.co&&(x.grp||'').trim()==='53'&&!/^BULK/.test(x.code)).forEach(x=>{if(!m.has(x.code))m.set(x.code,x.name)});
+  return m;
+}
+const trSuggest=j=>[...new Set((j.sageTxt||[]).concat(j.lines.flatMap(l=>l.txt||[])).flatMap(t=>(String(t).toUpperCase().match(/\b(ID|TX)\d{3,}\b/g)||[])))];
+function transferBox(j,w){
+  if(j.kind!=='Transfer'||j.src==='planner')return '';
+  const stkFree=code=>{const s=SOP.stk.find(x=>x.co===j.co&&x.code===code);return s?s.free:null};
+  const list=trCodeList(j),sug=trSuggest(j).filter(c=>!j.transfers.some(t=>t.code===c));
+  let h=`<div class="trbox"><div class="trhd"><b>Transfer stock</b> <span class="muted">how the ID/TX transfers for this job leave Sage</span>${j.trNeed?` <span class="pill p-new">${esc(j.trNeed)}</span>`:''}${j.trShort?` <span class="pill p-new">SO short ${j.trShort}</span>`:''}${j.trOff?` <span class="pill p-done">written off ${esc(fdt(j.trOff.at))}${j.trOff.by?' by '+esc(j.trOff.by):''}</span>`:''}</div>
+  <div class="trmodes">${TR_MODES.map(m=>`<label title="${esc(m[2])}"><input type="radio" name="trmode_${esc(j.key)}" value="${m[0]}" ${j.trMode===m[0]?'checked':''} ${w&&!j.trOff?'':'disabled'} onchange="setTrMode('${esc(j.key)}','${m[0]}')"> ${m[1]}</label>`).join('')}</div>`;
+  if(j.trMode&&j.trMode!=='none'){
+    h+=`<table style="margin-top:6px"><thead><tr><th>Transfer code</th><th>Description</th><th class="num">Qty</th><th>Free in Sage</th><th>From</th><th></th></tr></thead><tbody>
+    ${j.transfers.map((t,i)=>{const f=stkFree(t.code);return `<tr><td><span class="code">${esc(t.code)}</span></td><td>${esc(t.desc)}</td><td class="num"><b>${t.out}</b>${t.src==='so'&&t.qty!==t.out?`<div class="muted">${t.qty} ordered</div>`:''}</td><td>${f==null?'<span class="muted">not in paste</span>':f<t.out?`<span class="pill p-short">${f} free</span>`:`<span class="pill p-stock">${f} free</span>`}</td><td>${t.src==='so'?'SO line':'typed'}</td><td>${t.src==='typed'&&w&&!j.trOff?`<a href="#" class="rm" onclick="event.preventDefault();trRemove('${esc(j.key)}',${i})">✕</a>`:''}</td></tr>`}).join('')||`<tr><td colspan="6" class="msg">No transfer code yet${sug.length?': the Sage text mentions '+sug.map(esc).join(', '):''}.</td></tr>`}</tbody></table>`;
+    if(w&&!j.trOff)h+=`<div class="tradd"><input id="tr_code" list="trcodes_${esc(j.key)}" placeholder="transfer code (${list.size} in the list)" style="font-family:Consolas,monospace;text-transform:uppercase;min-width:220px"><datalist id="trcodes_${esc(j.key)}">${sug.map(c=>`<option value="${esc(c)}">${esc(list.get(c)||'in the Sage text')}</option>`).join('')}${[...list].filter(x=>!sug.includes(x[0])).slice(0,3000).map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('')}</datalist>
+      <input id="tr_qty" type="number" min="1" value="${j.qty||1}" style="width:80px"><button class="btn btn-grey btn-sm" onclick="trAdd('${esc(j.key)}')">Add transfer</button><span class="muted">${j.trMode==='so'?'Only add here what the SO does not carry: anything typed is written off at book-in as well.':'Written off at book-in, so the buyer sees the need on the Transfer stock tab.'}</span></div>`;
+  }else if(!j.trMode)h+=`<div class="msg">No ID/TX transfer line on this order. Choose above: add the codes here to be written off at book-in (or add them to the SO in Sage at £0 and the app picks them up tomorrow), or say the garments are pre-printed.</div>`;
+  return h+'</div>';
+}
+function trWriter(j){return (can('orders')&&j.src==='sage')||(can('stock')&&j.src==='manual')}
+function setTrMode(k,mode){
+  const j=JOBS.find(x=>x.key===k);if(!j||!trWriter(j)||j.trOff)return;
+  ownSave('Transfer job '+j.doc+' stock '+mode,d=>{const e=d.jobs[k]||(d.jobs[k]={co:j.co,so:j.doc,kind:j.kind,cust:j.cust});e.trMode=mode;e.trModeAt=new Date().toISOString();e.trModeBy=who();
+    if(mode==='none'&&!e.actionedAt&&j.src==='sage'&&(j.missing.length===1)){e.actionedAt=e.trModeAt;e.actionedBy=e.trModeBy;e.promisedAt=iso(j.promised)}return true},ok=>{if(ok){build();render()}});
+}
+function trAdd(k){
+  const j=JOBS.find(x=>x.key===k);if(!j||!trWriter(j)||j.trOff)return;
+  const code=val('tr_code').toUpperCase(),qty=+val('tr_qty')||0;
+  if(!code){alert('Type or pick a transfer code.');return}if(qty<1){alert('Qty must be 1 or more.');return}
+  const stk=SOP.stk.find(x=>x.co===j.co&&x.code===code),mem=OWN.tcodes.find(t=>t.co===j.co&&t.code===code);
+  if(!stk&&!mem&&!confirm(code+' is not a '+(j.co==='TIBARD'?'Tibard':'OH')+' transfer code in the Sage paste (the paste only lists codes on orders until the SQL is updated). Add it anyway?'))return;
+  if(j.transfers.some(t=>t.code===code)){alert(code+' is already on this job.');return}
+  const desc=stk?stk.name:mem?mem.desc||'':'';
+  ownSave('Transfer job '+j.doc+' uses '+code+' x '+qty,d=>{const e=d.jobs[k]||(d.jobs[k]={co:j.co,so:j.doc,kind:j.kind,cust:j.cust});e.transfers=e.transfers||[];e.transfers.push({code,desc,qty,at:new Date().toISOString(),by:who()});if(!e.trMode)e.trMode='writeoff';
+    if(!d.tcodes.some(t=>t.co===j.co&&t.code===code&&(t.acct||'')===(j.acct||'')&&(t.cust||'')===(j.cust||'')))d.tcodes.push({co:j.co,acct:j.acct||'',cust:j.cust||'',code,desc,at:new Date().toISOString()});
+    // a sales job whose only gap was the transfer code is actioned now
+    if(j.src==='sage'&&!e.actionedAt&&j.missing.every(m=>/transfer/.test(m))){e.actionedAt=new Date().toISOString();e.actionedBy=who();e.promisedAt=iso(j.promised)}return true},ok=>{if(ok){build();render()}});
+}
+function trRemove(k,i){
+  const j=JOBS.find(x=>x.key===k);if(!j||!trWriter(j)||j.trOff)return;const t=j.transfers[i];if(!t||t.src!=='typed')return;
+  ownSave('Transfer job '+j.doc+' drops '+t.code,d=>{const e=d.jobs[k];if(!e||!e.transfers)return false;const x=e.transfers.findIndex(y=>y.code===t.code);if(x<0)return false;e.transfers.splice(x,1);return true},ok=>{if(ok){build();render()}});
+}
+
+/* ── Transfer stock tab: the buyer's needs and the warehouse's write-off ──
+   Demand: every open Transfer job's codes (so + typed) until the job is despatched or its write-off file is made.
+   To write off: jobs in emb.json with trMode writeoff, marked done, not yet written off - read from the saved
+   marks, not the live job list, so a job despatched before the warehouse exports is not lost. */
+const SAGE_REF_MAX=20;
+function sageRef(){const forms=Array.prototype.slice.call(arguments).map(f=>(f==null?'':String(f)).replace(/\s+/g,' ').trim()).filter(Boolean);for(const f of forms)if(f.length<=SAGE_REF_MAX)return f;return (forms[forms.length-1]||'').slice(0,SAGE_REF_MAX).trim()}
+const csvCell=v=>{v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvText=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
+const ukDate=d=>d.getDate().toString().padStart(2,'0')+'/'+(d.getMonth()+1).toString().padStart(2,'0')+'/'+d.getFullYear();
+function dlText(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function trToWriteOff(){
+  const out=[];
+  Object.entries(OWN.jobs).forEach(([key,e])=>{
+    if(e.kind!=='Transfer'||e.trMode!=='writeoff'||!e.doneAt||e.trOffAt||!(e.transfers||[]).length)return;
+    const j=JOBS.find(x=>x.key===key);
+    out.push({key,co:e.co||'TIBARD',doc:e.so||'',cust:e.cust||'',doneAt:e.doneAt,doneBy:e.doneBy||'',job:j||null,transfers:(e.transfers||[]).filter(t=>t.code).map(t=>({code:t.code,desc:t.desc||'',qty:+t.qty||0})),gone:!j});
+  });
+  return out.sort((a,b)=>(a.doneAt||'').localeCompare(b.doneAt||''));
+}
+function trDemand(){
+  // per company|code: the open jobs that still need the code, oldest promised first
+  const d=new Map();const add=(co,code,desc,qty,who)=>{const k=co+'|'+code;if(!d.has(k))d.set(k,{co,code,desc,need:0,jobs:[]});const x=d.get(k);x.need+=qty;x.jobs.push(Object.assign({qty},who));if(!x.desc&&desc)x.desc=desc};
+  JOBS.forEach(j=>{if(j.kind!=='Transfer'||j.src==='planner'||!j.transfers.length||j.trOff)return;j.transfers.forEach(t=>{if(t.out>0)add(j.co,t.code,t.desc,t.out,{key:j.key,doc:j.src==='sage'?'SO '+j.doc:j.ref,cust:j.cust,promised:j.promised,done:!!j.doneAt,mode:j.trMode})})});
+  trToWriteOff().filter(x=>x.gone).forEach(x=>x.transfers.forEach(t=>add(x.co,t.code,t.desc,t.qty,{key:x.key,doc:'SO '+x.doc,cust:x.cust,promised:null,done:true,gone:true,mode:'writeoff'})));
+  d.forEach(x=>{x.jobs.sort((a,b)=>((a.promised&&iso(a.promised))||'9999').localeCompare((b.promised&&iso(b.promised))||'9999'));const s=SOP.stk.find(y=>y.co===x.co&&y.code===x.code);x.stk=s||null;x.free=s?s.free:null;x.onPO=s?s.onPO:0;x.short=s?Math.max(0,x.need-s.free):null;
+    let left=s?s.free:0;x.jobs.forEach(jb=>{jb.covered=left>=jb.qty;left-=jb.qty})});
+  return [...d.values()].sort((a,b)=>(b.short||0)-(a.short||0)||a.code.localeCompare(b.code));
+}
+let TR_TICK=new Set();
+function trTick(k,on){if(on)TR_TICK.add(k);else TR_TICK.delete(k);render()}
+function renderTransfers(){
+  const w=can('pick');
+  const dem=trDemand().filter(x=>(!FILTER.co||x.co===FILTER.co)&&(!FILTER.q||x.code.toLowerCase().includes(FILTER.q.trim().toLowerCase())||x.jobs.some(j=>j.doc.toLowerCase().includes(FILTER.q.trim().toLowerCase())||(j.cust||'').toLowerCase().includes(FILTER.q.trim().toLowerCase()))));
+  const todo=trToWriteOff().filter(x=>!FILTER.co||x.co===FILTER.co);
+  const ticked=todo.filter(x=>TR_TICK.has(x.key));
+  const flagged=JOBS.filter(j=>j.trNeed);
+  const noStk=dem.filter(x=>!x.stk).length;
+  const byCode=new Map(trDemand().map(x=>[x.co+'|'+x.code,x]));
+  const line=(x,t)=>{const d=byCode.get(x.co+'|'+t.code);const other=d?d.need-t.qty:0;const free=d&&d.free!=null?d.free:null;const after=free==null?null:free-t.qty-other;
+    return `<div><span class="code">${esc(t.code)}</span> × <b>${t.qty}</b> <span class="muted">${free==null?'free stock not in paste':free+' free'}${other?', '+other+' needed by other orders':''}${after==null?'':', '+after+' left after'}</span>${after!=null&&after<0?' <span class="pill p-short">goes short</span>':''}</div>`};
+  let h=`<div class="card"><h2>Transfers to write off <span class="r">${todo.length} done jobs whose transfer codes are not on the SO · the warehouse makes the Sage write-off file when booking in</span>${w?`<button class="btn btn-gold btn-sm" ${ticked.length?'':'disabled'} onclick="trWriteOffFile()">Write off ${ticked.length} ticked (CSV)</button><button class="btn btn-grey btn-sm" onclick="TR_TICK=new Set(${JSON.stringify(todo.map(x=>x.key)).replace(/"/g,'&quot;')});render()">Tick all</button>`:''}</h2>${filterBar()}
+  <table><thead><tr><th></th><th>Order</th><th>Customer</th><th>Done</th><th>Transfer stock to write off</th><th>Garments</th></tr></thead><tbody>
+  ${todo.map(x=>`<tr><td>${w?`<input type="checkbox" class="chk" ${TR_TICK.has(x.key)?'checked':''} onchange="trTick('${esc(x.key)}',this.checked)">`:''}</td><td>${coTag(x.co)}<span class="code">${esc(x.doc)}</span>${x.gone?' <span class="pill p-grey" title="Sage shows the order despatched; the transfer stock still needs writing off">despatched</span>':''}</td><td>${esc(x.cust)}</td><td>${fdt(x.doneAt)}${x.doneBy?'<div class="muted">'+esc(x.doneBy)+'</div>':''}</td><td>${x.transfers.map(t=>line(x,t)).join('')}</td><td>${x.job?linesCell(x.job):'<span class="muted">–</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="msg">Nothing to write off. A transfer job marked Done whose codes are not on the SO appears here.</td></tr>'}</tbody></table>
+  ${w?'':'<div class="msg">Sign in as the warehouse to make the write-off file.</div>'}
+  <div class="status">File: <code>Transfer_WriteOff_&lt;TIB|OH&gt;_&lt;n&gt;lines_&lt;date&gt;.csv</code> in the Sage stock write-off layout (StockCode, Location ${esc(SET.woLoc)}, Qty, Reference1 "Transfer", Reference2 = SO number, ActivityDate, ${esc(SET.woCat)}). Codes that are on the SO are never in the file: Sage takes those at despatch.</div></div>`;
+  if(flagged.length)h+=`<div class="warn"><b>${flagged.length} transfer job${flagged.length>1?'s':''} with no transfer code</b> (sales office to open the job and say which codes it uses, or that the garments are pre-printed): ${flagged.slice(0,30).map(j=>`<a href="#" onclick="event.preventDefault();TAB='orders';FILTER.all=true;OPEN='${esc(j.key)}';lsSet(LS_TAB,'orders');render()">${esc(j.src==='sage'?'SO '+j.doc:j.ref)}</a>`).join(', ')}${flagged.length>30?' …':''}</div>`;
+  h+=`<div class="card"><h2>Transfer stock needed <span class="r">${dem.length} codes on open transfer jobs · for the buyer · oldest promised order first</span></h2>
+  ${noStk?`<div class="msg">${noStk} code${noStk>1?'s have':' has'} no stock record in the paste: the Order tracker SQL only lists codes on orders until the 1 Dec 2026 version (STK rows for every product-group-53 transfer) is run.</div>`:''}
+  <table><thead><tr><th>Code</th><th>Description</th><th class="num">Needed</th><th class="num">Free</th><th class="num">On PO</th><th class="num">Short</th><th>Orders (oldest promised first)</th></tr></thead><tbody>
+  ${dem.map(x=>`<tr><td>${coTag(x.co)}<span class="code">${esc(x.code)}</span></td><td>${esc(x.desc||(x.stk?x.stk.name:''))}</td><td class="num"><b>${x.need}</b></td><td class="num">${x.free==null?'<span class="muted">?</span>':x.free}</td><td class="num">${x.onPO||''}</td><td class="num">${x.short==null?'':x.short>0?`<span class="pill p-short">${x.short}</span>`:'<span class="pill p-stock">0</span>'}</td><td>${(jl=>jl.length>8?jl.slice(0,6).join('')+`<details><summary class="muted">${jl.length-6} more orders</summary>${jl.slice(6).join('')}</details>`:jl.join(''))(x.jobs.map(j=>`<div><span class="code">${esc(j.doc)}</span> × ${j.qty} ${esc(j.cust)}${j.promised?' <span class="muted">'+fdl(j.promised)+'</span>':''}${j.done?' <span class="pill p-done">done</span>':''}${j.mode==='so'?'':' <span class="pill p-tr">write off</span>'}${x.stk&&!j.covered?' <span class="pill p-short">short</span>':''}</div>`))}</td></tr>`).join('')||'<tr><td colspan="7" class="msg">No open transfer jobs with transfer codes.</td></tr>'}</tbody></table></div>`;
+  return h;
+}
+function trWriteOffFile(){
+  if(!can('pick'))return;
+  const todo=trToWriteOff().filter(x=>TR_TICK.has(x.key));if(!todo.length)return;
+  const dem=new Map(trDemand().map(x=>[x.co+'|'+x.code,x]));
+  const shortMsgs=[];todo.forEach(x=>x.transfers.forEach(t=>{const d=dem.get(x.co+'|'+t.code);if(d&&d.free!=null&&d.free-d.need<0)shortMsgs.push(t.code+' (SO '+x.doc+'): '+d.free+' free, '+d.need+' needed by open orders')}));
+  if(shortMsgs.length&&!confirm('These transfer codes go short for other orders once written off:\n\n'+shortMsgs.join('\n')+'\n\nMake the file anyway?'))return;
+  const now=new Date(),stamp=iso(now),date=ukDate(now),files=[];
+  ['TIBARD','OLIVER HARVEY'].forEach(co=>{const rows=[];todo.filter(x=>x.co===co).forEach(x=>x.transfers.forEach(t=>rows.push([t.code,SET.woLoc,'',Math.round(t.qty),'Transfer',sageRef('SO '+x.doc+' transfer','SO '+x.doc,x.doc),date,SET.woCat])));
+    if(rows.length)files.push({co,name:'Transfer_WriteOff_'+(co==='TIBARD'?'TIB':'OH')+'_'+rows.length+'lines_'+stamp+'.csv',text:csvText([['StockCode','Location','Bin','Qty','Reference1','Reference2','ActivityDate','WriteOffCat']].concat(rows))})});
+  files.forEach((f,i)=>setTimeout(()=>dlText(f.name,f.text),i*600));
+  ownSave('Transfer write-off file for '+todo.map(x=>x.doc).join(', '),d=>{let n=0;const at=new Date().toISOString(),by=who();todo.forEach(x=>{const e=d.jobs[x.key];if(!e||e.trOffAt)return;e.trOffAt=at;e.trOffBy=by;e.trOffFile=(files.find(f=>f.co===x.co)||{}).name||'';n++});return n>0},ok=>{if(ok){TR_TICK=new Set();build();render()}});
+}
+function trUndoOff(k){if(!can('pick'))return;ownSave('Transfer write-off mark undone '+k,d=>{const e=d.jobs[k];if(!e||!e.trOffAt)return false;delete e.trOffAt;delete e.trOffBy;delete e.trOffFile;return true},ok=>{if(ok){build();render()}})}
+
 function renderDone(){
   const list=applyFilter(JOBS.filter(j=>j.status==='done')).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
   return `<div class="card"><h2>Done, awaiting despatch <span class="r">${list.length} jobs · a job leaves when Sage shows it despatched</span></h2>${filterBar()}
   <table><thead><tr><th>Order</th><th>Customer</th><th>Job</th><th>Garments</th><th>Machine</th><th>Done</th><th></th></tr></thead><tbody>
-  ${list.map(j=>`<tr><td>${soCell(j)}</td><td>${esc(j.cust)}</td><td>${kindPill(j.kind)}${logoCell(j)}</td><td>${linesCell(j)}</td><td>${esc(j.machineList)}</td><td>${fdt(j.doneAt)}${j.own&&j.own.doneBy?' · '+esc(j.own.doneBy):''}</td><td>${can('emb')&&!(j.src==='planner'&&j.logDoneAt)?`<button class="btn btn-grey btn-sm" onclick="undoDone('${esc(j.key)}')">Undo</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="msg">Nothing done yet.</td></tr>'}</tbody></table></div>`;
+  ${list.map(j=>`<tr><td>${soCell(j)}</td><td>${esc(j.cust)}</td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}</td><td>${linesCell(j)}</td><td>${esc(j.machineList)}</td><td>${fdt(j.doneAt)}${j.own&&j.own.doneBy?' · '+esc(j.own.doneBy):''}${j.trOff?`<div class="muted">transfers written off ${fdt(j.trOff.at)}${j.trOff.file?' · '+esc(j.trOff.file):''}${can('pick')?` <a href="#" class="rm" onclick="event.preventDefault();trUndoOff('${esc(j.key)}')">undo</a>`:''}</div>`:''}</td><td>${can('emb')&&!(j.src==='planner'&&j.logDoneAt)?`<button class="btn btn-grey btn-sm" onclick="undoDone('${esc(j.key)}')">Undo</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="msg">Nothing done yet.</td></tr>'}</tbody></table></div>`;
 }
 function renderLogos(){
   const list=OWN.logos.slice().sort((a,b)=>(a.cust||'').localeCompare(b.cust||'')||a.name.localeCompare(b.name));
@@ -715,7 +859,9 @@ function renderSettings(){
   <div class="field"><label>Stitches per minute</label><input id="s_spm" type="number" value="${SET.spm}"></div>
   <div class="field"><label>Set-up minutes per product</label><input id="s_setup" type="number" value="${SET.setup}"></div>
   <div class="field"><label>Lead time Tibard (working days)</label><input id="s_lt" type="number" value="${SET.leadTib}"></div>
-  <div class="field"><label>Lead time Oliver Harvey (working days)</label><input id="s_lo" type="number" value="${SET.leadOH}"></div></div>
+  <div class="field"><label>Lead time Oliver Harvey (working days)</label><input id="s_lo" type="number" value="${SET.leadOH}"></div>
+  <div class="field"><label>Write-off file: Sage location</label><input id="s_woloc" value="${esc(SET.woLoc)}"></div>
+  <div class="field"><label>Write-off file: write-off category</label><input id="s_wocat" value="${esc(SET.woCat)}"></div></div>
   <div class="actions"><button class="btn btn-gold" onclick="saveSet()" ${can('settings')?'':'disabled'}>Save</button><span class="muted">Due date = Sage order date + lead time. Machines: 1 to 4 six heads, 5 single head, DTF twin and single presses.</span></div></div>
   ${usersCard()}
   <div class="msg">Feeds: Order tracker ${SOP.ok?'read ('+fdt(SOP.ts)+')':'<b>not read</b>'} · Production Plan ${PP.ok?'read ('+fdt(PP.savedAt)+')':'<b>not read</b>'} · style master ${BRAND.ok?BRAND.styles.length+' branded records':'<b>not read</b>'} · Stock Planner ${SP.ok?'read':'<b>not read</b>'} · warehouse log ${WH.ok?'read':'<b>not read</b>'} · BinFinder ${BIN.ok?BIN.map.size+' bins':'<b>not read</b>'} · emb.json ${OWN.ok?'read ('+(OWN.savedAt?fdt(OWN.savedAt):'empty')+', '+OWN.source+')':'<b>not read</b>'} · v${VER}</div></div>`;
@@ -732,7 +878,7 @@ function usersCard(){
   h+=`<div class="status">Default PINs when the app is first set up: EMB manager 1111, Sales office 2222, Warehouse 3333, Admin 0000. Change them straight away (Admin → Reset PIN). PINs are stored hashed in emb.json. A share link <code>${esc(OWN_PAGES)}#token=…</code> puts the token on a PC and then disappears from the address bar.</div></div>`;
   return h;
 }
-function saveSet(){if(!can('settings')){alert('Sign in as the EMB manager to change settings.');return}SET={spm:+val('s_spm')||900,setup:+val('s_setup')||10,leadTib:+val('s_lt')||10,leadOH:+val('s_lo')||7};lsSet(LS_SET,SET);build();render()}
+function saveSet(){if(!can('settings')){alert('Sign in as the EMB manager to change settings.');return}SET={spm:+val('s_spm')||900,setup:+val('s_setup')||10,leadTib:+val('s_lt')||10,leadOH:+val('s_lo')||7,woLoc:val('s_woloc')||'HOME',woCat:val('s_wocat')||'Manual Reduction'};lsSet(LS_SET,SET);build();render()}
 
 /* ── EMB works order as an editable Excel (the embroidery form layout) ──── */
 function loadExcelJS(){return window.ExcelJS?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('ExcelJS did not load'));document.head.appendChild(sc)})}
@@ -754,6 +900,10 @@ async function excelWO(k){
   j.lines.forEach(l=>{const instr=[j.logo?'Logo: '+j.logo:'',j.place?'Placement: '+j.place:''].concat(l.txt||[]).filter(Boolean).join('\n');
     const vals=[l.base||l.code,l.out,l.desc,instr,l.bin||''];vals.forEach((v,i)=>{const c=ws.getCell(r,2+i);c.value=v;c.alignment={vertical:'top',wrapText:true};box(c)});bold(ws.getCell(r,2));bold(ws.getCell(r,3),12);
     const lines=instr.split('\n').reduce((a,t)=>a+Math.max(1,Math.ceil(t.length/44)),0)+1;ws.getRow(r).height=Math.max(30,15*Math.max(lines,Math.ceil((l.desc||'').length/40)+1));r++});
+  if(j.kind==='Transfer'&&j.src!=='planner'){r++;['Transfer code','Qty','Description','Stock',''].forEach((h,i)=>{const c=ws.getCell(r,2+i);c.value=h;c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:navy}};box(c)});r++;
+    const how=j.trMode==='so'?'On the SO: Sage takes the stock at despatch':j.trMode==='writeoff'?'NOT on the SO: warehouse writes off at book-in':j.trMode==='none'?'Pre-printed garments: no transfer stock':'TRANSFER CODE NOT GIVEN - ask the sales office';
+    if(j.transfers.length)j.transfers.forEach(t=>{[t.code,t.out,t.desc,t.src==='so'?'On the SO: Sage takes it at despatch':'Not on the SO: write off at book-in',''].forEach((v,i)=>{const c=ws.getCell(r,2+i);c.value=v;c.alignment={vertical:'top',wrapText:true};box(c)});bold(ws.getCell(r,2));r++});
+    else{ws.mergeCells(r,2,r,6);ws.getCell(r,2).value=how;ws.getCell(r,2).font={bold:true,color:{argb:'FFC0392B'}};box(ws.getCell(r,2));r++}}
   r++;const meta=[['Stitch count',j.stitches||''],['Thread colours',j.colours||''],['Est. time (min)',j.minutes||''],['Machine',j.machineList||''],['Notes',j.src==='sage'?j.notes||'':'']];
   meta.forEach(m=>{ws.getCell(r,2).value=m[0];bold(ws.getCell(r,2));ws.mergeCells(r,3,r,5);ws.getCell(r,3).value=m[1];ws.getCell(r,3).alignment={wrapText:true};[2,3].forEach(c=>box(ws.getCell(r,c)));box(ws.getCell(r,5));r++});
   r++;ws.getCell(r,2).value='Logo image';bold(ws.getCell(r,2));const imgTop=r;
@@ -778,6 +928,7 @@ function wop(j){
   <div class="kv"><div><b>Customer</b> ${esc(j.cust)}</div><div><b>Order ref</b> ${esc(j.ref)}</div><div><b>Order date</b> ${fdl(j.added)}</div><div><b>Due in EMB</b> ${fdl(j.due)}</div><div><b>Promised to customer</b> ${fdl(j.promised)}</div><div><b>Stitch count</b> ${j.stitches||'–'}</div><div><b>Thread colours</b> ${esc(j.colours||'–')}</div><div><b>Est. time</b> ${j.minutes?j.minutes+' min':'–'}</div></div>
   <div class="big">Logo: ${esc(j.logo||'see Sage text below')}</div><div class="big">Placement: ${esc(j.place||j.sageTxt.join(' / ')||'–')}</div>
   ${j.wos.length?`<p>Sales office works order file${j.wos.length>1?'s':''}: ${j.wos.map(x=>esc(x.name)).join(', ')}</p>`:''}
+  ${j.kind==='Transfer'&&j.src!=='planner'?`<div class="big">Transfers: ${j.transfers.length?j.transfers.map(t=>esc(t.code)+' × '+t.out).join(', ')+(j.trMode==='writeoff'?' (not on the SO: write off at book-in)':''):j.trMode==='none'?'pre-printed garments, none used':'<b>code not given - ask the sales office</b>'}</div>`:''}
   <table><thead><tr><th>Stock code</th><th>Description</th><th>Qty</th><th>Sage instruction</th><th>Picked</th></tr></thead><tbody>${j.lines.map(l=>`<tr><td><b>${esc(l.base||l.code)}</b>${l.base&&l.base!==l.code?'<br>→ '+esc(l.code):''}</td><td>${esc(l.desc)}</td><td style="text-align:right;font-size:16px"><b>${l.out}</b></td><td>${(l.txt||[]).map(esc).join('<br>')}</td><td>${l.picked?'✔':'☐'}</td></tr>`).join('')}</tbody></table>
   ${j.notes&&j.src==='sage'?`<p style="margin-top:8px"><b>Notes:</b> ${esc(j.notes)}</p>`:''}
   <div class="logo">${j.logoImg?`<img src="${esc(j.logoImg)}" alt="logo">`:'Logo image: attach or draw here'}</div>

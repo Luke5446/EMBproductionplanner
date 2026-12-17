@@ -113,7 +113,7 @@ td.num,th.num{text-align:right}
 /* v0.8 (17 Dec 2026): Plan tab - machines by working day, drag jobs onto a machine/day, capacity per machine per day,
    auto-plan by due date; Logo library - every logo gets an ID (TIB-L0001 / OH-L0001) for the customer portals, image
    stored in logos/<id>.png in this repo, shown on the job, Excel WO and print; #so=<SO> link opens the order's job. */
-const VER='0.8.2';   // v0.8.2: Orders tab sorts by Ordered / Promised / Due on a header click; wider layout that follows the browser zoom   // v0.8.1: Orders tab shows the Sage order date and promised date as their own columns
+const VER='0.9';   // v0.9: EMB queue lists only jobs not yet on a machine; a machine tile opens that machine's list, where Done lives; Actioned tab shows the machine; pick list keeps jobs already on a machine until picked   // v0.8.2: Orders tab sorts by Ordered / Promised / Due on a header click; wider layout that follows the browser zoom   // v0.8.1: Orders tab shows the Sage order date and promised date as their own columns
 const SOP_URL='https://luke5446.github.io/SOPtracker/data.json';
 const PP_URL='https://luke5446.github.io/Tibard-Productionplan/data.json';
 const PP_HTML='https://luke5446.github.io/Tibard-Productionplan/index.html';
@@ -213,7 +213,7 @@ function loadAll(force){
     const m=/var STYLE_MASTER=(\{.*?\});?\n/.exec(t);if(!m)return;const sm=JSON.parse(m[1]);
     BRAND={ok:true,at:Date.now(),styles:(sm.styles||[]).filter(s=>!s.template&&(s.brandType||s.brandPlace||s.logoImg)).map(s=>({code:s.code,alias:s.alias||[],customer:s.customer||'',brandType:s.brandType||'',brandPlace:s.brandPlace||'',logoImg:s.logoImg||'',placeImg:s.placeImg||''}))}}).catch(()=>{});
   Promise.all([a,b,c,d,e,f,g]).then(()=>{build();
-    if(LINK_SO){const so=LINK_SO;LINK_SO='';const js=JOBS.filter(j=>j.doc===so);if(js.length){const j=js.find(x=>x.status!=='done'&&x.actioned)||js[0];FILTER.q=so;TAB=j.status==='done'?'done':j.actioned?'emb':'orders';OPEN=j.key}else{FILTER.q=so}}   // v0.8: opened from the Order tracker
+    if(LINK_SO){const so=LINK_SO;LINK_SO='';const js=JOBS.filter(j=>j.doc===so);if(js.length){const j=js.find(x=>x.status!=='done'&&x.actioned)||js[0];FILTER.q=so;TAB=j.status==='done'?'done':j.actioned?'emb':'orders';FILTER.tile=TAB==='emb'?j.machine||'':'';OPEN=j.key}else{FILTER.q=so}}   // v0.8: opened from the Order tracker
     render()});
 }
 function styleFor(code){
@@ -551,8 +551,8 @@ function renderActioned(){
   const users=[...new Set(JOBS.filter(j=>j.src==='sage').map(j=>j.user).filter(Boolean))].sort();
   const w=can('orders');
   return `<div class="card"><h2>Actioned orders <span class="r">${list.length} jobs · newest first; Undo puts a job back on the Orders tab</span></h2>${filterBar(`<select onchange="FILTER.user=this.value;render()"><option value="">Every sales person</option>${users.map(u=>`<option ${FILTER.user===u?'selected':''}>${esc(u)}</option>`).join('')}</select>`)}
-  <table><thead><tr><th>Order</th><th>Customer · put on by</th><th>Job</th><th>Garments</th><th>Works order files</th><th>Actioned</th><th>Stock</th><th></th></tr></thead><tbody>
-  ${list.map(j=>jobRow(j,j=>`<td>${soCell(j)}</td><td>${esc(j.cust)}<div class="muted">${esc(j.ref)}</div><div class="muted">${esc(j.user)}</div></td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}${j.place?`<div class="muted clip" title="${esc(j.place)}">${esc(j.place)}</div>`:''}</td><td>${linesCell(j)}</td><td>${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">${esc(x.name)} ↗</a></div>`).join('')||'<span class="muted">logo and placement typed</span>'}</td><td>${fdt(j.own.actionedAt)}${j.own.actionedBy?'<div class="muted">'+esc(j.own.actionedBy)+'</div>':''}</td><td>${pill(j.status)}</td><td onclick="event.stopPropagation()">${w?`<button class="btn btn-grey btn-sm" onclick="unaction('${esc(j.key)}')">Undo</button>`:''}</td>`,8)).join('')||'<tr><td colspan="8" class="msg">Nothing actioned yet.</td></tr>'}</tbody></table></div>`;
+  <table><thead><tr><th>Order</th><th>Customer · put on by</th><th>Job</th><th>Garments</th><th>Works order files</th><th>Actioned</th><th>Stock</th><th>Machine</th><th></th></tr></thead><tbody>
+  ${list.map(j=>jobRow(j,j=>`<td>${soCell(j)}</td><td>${esc(j.cust)}<div class="muted">${esc(j.ref)}</div><div class="muted">${esc(j.user)}</div></td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}${j.place?`<div class="muted clip" title="${esc(j.place)}">${esc(j.place)}</div>`:''}</td><td>${linesCell(j)}</td><td>${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">${esc(x.name)} ↗</a></div>`).join('')||'<span class="muted">logo and placement typed</span>'}</td><td>${fdt(j.own.actionedAt)}${j.own.actionedBy?'<div class="muted">'+esc(j.own.actionedBy)+'</div>':''}</td><td>${pill(j.status)}</td><td>${j.machineList?`<span class="pill p-conf">${esc(j.machineList)}</span>${j.planDay?'<div class="muted">planned '+fdl(j.planDay)+'</div>':''}`:'<span class="muted">–</span>'}</td><td onclick="event.stopPropagation()">${w?`<button class="btn btn-grey btn-sm" onclick="unaction('${esc(j.key)}')">Undo</button>`:''}</td>`,9)).join('')||'<tr><td colspan="9" class="msg">Nothing actioned yet.</td></tr>'}</tbody></table></div>`;
 }
 function jobDetail(j){
   const o=j.own||{};const w=(can('orders')&&j.src==='sage')||(can('stock')&&j.src==='manual');
@@ -625,7 +625,7 @@ function who(){let w='';try{w=localStorage.getItem('emb_who')||''}catch(e){}if(!
 
 /* ── pick list (warehouse) ──────────────────────────────────────────────── */
 function renderPick(){
-  const all=applyFilter(JOBS.filter(j=>j.status!=='done'&&!j.machine&&j.pickState!=='all'&&j.actioned));   // only actioned jobs reach the warehouse
+  const all=applyFilter(JOBS.filter(j=>j.status!=='done'&&j.pickState!=='all'&&j.actioned));   // v0.9: a job already put on a machine stays here until it is picked   // only actioned jobs reach the warehouse
   const w=can('pick');
   const ready=all.filter(j=>j.status==='ready'),picking=all.filter(j=>j.status==='picking'||j.status==='part'),prod=all.filter(j=>j.status==='production'),wait=all.filter(j=>j.status==='waiting');
   const ticked=[...TICK].filter(k=>ready.some(j=>j.key===k));
@@ -676,9 +676,11 @@ function pickDoc(j){
 /* ── EMB queue ──────────────────────────────────────────────────────────── */
 let EMB_TICK=new Set(),EDIT_MACH=null;
 function renderEmb(){
-  const list=applyFilter(JOBS.filter(j=>j.status!=='done'&&j.actioned));   // a job reaches the EMB room once the sales office has actioned it
+  const every=applyFilter(JOBS.filter(j=>j.status!=='done'&&j.actioned));   // a job reaches the EMB room once the sales office has actioned it
+  const onM=FILTER.tile?MACHINES.find(m=>m.id===FILTER.tile):null;   // v0.9: a machine tile opens that machine's list
+  const list=onM?every.filter(j=>j.machines[onM.id]):every.filter(j=>!Object.keys(j.machines).length);
   const w=can('emb');
-  const byM={},nBy={};list.forEach(j=>Object.keys(j.machines).forEach(id=>{byM[id]=(byM[id]||0)+(j.minutesBy[id]||0);nBy[id]=(nBy[id]||0)+1}));
+  const byM={},nBy={},pkBy={};every.forEach(j=>Object.keys(j.machines).forEach(id=>{byM[id]=(byM[id]||0)+(j.minutesBy[id]||0);nBy[id]=(nBy[id]||0)+1;if(j.pickState==='all')pkBy[id]=(pkBy[id]||0)+1}));
   const ticked=[...EMB_TICK].filter(k=>list.some(j=>j.key===k));
   const changed=list.filter(j=>j.promiseChanged).length;
   const sorted=list.slice().sort((a,b)=>(a.pickState==='all'?0:1)-(b.pickState==='all'?0:1)||a.due-b.due);
@@ -687,18 +689,18 @@ function renderEmb(){
     const sel=`<select ${w?'':'disabled'} onchange="setMachine('${esc(j.key)}',this.value)"><option value="">– choose –</option>${MACHINES.map(m=>`<option value="${m.id}" ${j.machine===m.id&&Object.keys(j.machines).length===1?'selected':''}>${m.name}</option>`).join('')}${Object.keys(j.machines).length>1?`<option selected>Split: ${esc(j.machineList)}</option>`:''}</select>`;
     return sel+(w?`<div><a href="#" class="muted" onclick="event.preventDefault();splitMachines('${esc(j.key)}')">split between machines</a></div>`:'')+(j.src==='planner'&&j.logMachine?`<div class="muted">planner: machine ${esc(j.logMachine)}</div>`:'');
   };
-  return `<div class="tiles">${MACHINES.map(m=>`<div class="tile"><b>${nBy[m.id]||0}</b><span>${m.name}${byM[m.id]?' · '+Math.round(byM[m.id]/60*10)/10+' h':''}</span></div>`).join('')}</div>
+  return `<div class="tiles"><div class="tile ${FILTER.tile?'':'on'}" onclick="FILTER.tile='';render()"><b>${every.filter(j=>!Object.keys(j.machines).length).length}</b><span>to put on a machine</span></div>${MACHINES.map(m=>`<div class="tile ${FILTER.tile===m.id?'on':''}" onclick="FILTER.tile=FILTER.tile==='${m.id}'?'':'${m.id}';render()"><b>${nBy[m.id]||0}</b><span>${m.name}${byM[m.id]?' · '+Math.round(byM[m.id]/60*10)/10+' h':''}${nBy[m.id]?' · '+(pkBy[m.id]||0)+' picked':''}</span></div>`).join('')}</div>
   ${changed?`<div class="err"><b>${changed} job${changed>1?'s have':' has'} a changed promise date</b> since the sales office actioned it. Each is flagged in the Due column with the old and new date; press OK once planned for it.</div>`:''}
-  <div class="card"><h2>EMB queue <span class="r">${list.length} actioned jobs · picked first, then by due date</span><button class="btn btn-gold btn-sm" ${ticked.length?'':'disabled'} onclick="printJobs(${JSON.stringify(ticked).replace(/"/g,'&quot;')})">Print ${ticked.length} ticked WO${ticked.length===1?'':'s'}</button><button class="btn btn-grey btn-sm" onclick="embTickAll(${JSON.stringify(sorted.map(j=>j.key)).replace(/"/g,'&quot;')})">Tick all</button></h2>${filterBar()}
+  <div class="card"><h2>${onM?esc(onM.name)+' <span class="muted" style="font-weight:400">· <a href="#" onclick="event.preventDefault();FILTER.tile=\'\';render()">back to the queue</a></span>':'EMB queue'} <span class="r">${list.length} ${onM?'jobs on this machine · picked first, then by due date · mark Done here':'actioned jobs not yet on a machine · picked first, then by due date'}</span><button class="btn btn-gold btn-sm" ${ticked.length?'':'disabled'} onclick="printJobs(${JSON.stringify(ticked).replace(/"/g,'&quot;')})">Print ${ticked.length} ticked WO${ticked.length===1?'':'s'}</button><button class="btn btn-grey btn-sm" onclick="embTickAll(${JSON.stringify(sorted.map(j=>j.key)).replace(/"/g,'&quot;')})">Tick all</button></h2>${filterBar()}
   <table><thead><tr><th></th><th>Order</th><th>Customer</th><th>Job</th><th>Garments</th><th>Picked</th><th>Due</th><th>Stitches</th><th class="num">Est. min</th><th>Machine</th><th></th></tr></thead><tbody>
   ${sorted.map(j=>jobRow(j,j=>`<td onclick="event.stopPropagation()"><input type="checkbox" class="chk" ${EMB_TICK.has(j.key)?'checked':''} onchange="embTick('${esc(j.key)}',this.checked)"></td><td>${soCell(j)}${j.src==='manual'?' <span class="pill p-grey">stock job</span>':''}${j.src==='planner'&&!j.embOnly?' <span class="pill p-wo">special make</span>':''}</td><td>${esc(j.cust)}</td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}${j.place?`<div class="muted clip" title="${esc(j.place)}">${esc(j.place)}</div>`:''}${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">WO file ↗</a></div>`).join('')}</td><td>${linesCell(j)}</td>
-   <td>${j.pickState==='all'?'<span class="pill p-pick">Picked</span>':j.pickState==='part'?'<span class="pill p-part">Part picked</span>':pill(j.status)}${j.shortLines&&j.pickState!=='all'?`<div class="muted">${j.shortLines} line${j.shortLines>1?'s':''} not on the shelf</div>`:''}</td>
+   <td>${j.pickState==='all'?'<span class="pill p-pick">Picked</span>':j.pickState==='part'?'<span class="pill p-part">Part picked</span>':Object.keys(j.machines).length?'<span class="pill p-grey">Not picked</span>':pill(j.status)}${j.shortLines&&j.pickState!=='all'?`<div class="muted">${j.shortLines} line${j.shortLines>1?'s':''} not on the shelf</div>`:''}</td>
    <td>${dueCell(j)}${j.promiseChanged?`<div><span class="pill p-late" title="The Sage promise date changed after the sales office actioned this job">promise ${fdl(j.promiseChanged.from)} → ${fdl(j.promiseChanged.to)}</span>${w?` <button class="btn btn-grey btn-sm" onclick="event.stopPropagation();ackPromise('${esc(j.key)}')">OK</button>`:''}</div>`:''}</td>
    <td onclick="event.stopPropagation()"><input type="number" min="0" style="width:80px;border:1px solid var(--line);border-radius:5px;padding:4px" value="${j.stitches||''}" ${w?'':'disabled'} onchange="setStitches('${esc(j.key)}',this.value)">${j.stitchesFrom==='memory'?'<div class="muted">from logo memory</div>':''}</td>
    <td class="num">${j.minutes||'<span class="muted">–</span>'}${Object.keys(j.machines).length>1?`<div class="muted">${Object.keys(j.machines).map(id=>(MACHINES.find(m=>m.id===id)||{name:id}).name.replace(/ \(.*\)/,'')+' '+j.minutesBy[id]).join(' · ')}</div>`:''}</td>
    <td onclick="event.stopPropagation()">${machCell(j)}</td>
-   <td onclick="event.stopPropagation()">${w?`<button class="btn btn-green btn-sm" onclick="markDone('${esc(j.key)}')">Done</button>`:''}</td>`,11)).join('')||'<tr><td colspan="11" class="msg">No actioned jobs in the queue.</td></tr>'}</tbody></table>
-  <div class="status">Time = stitches ÷ ${SET.spm} per minute per garment + ${SET.setup} min set-up per product, shared over the machine's heads. A machine needs a stitch count first. A stitch count typed here is offered to remember against the job's logo for next time.</div></div>`;
+   <td onclick="event.stopPropagation()">${w&&onM?`<button class="btn btn-green btn-sm" onclick="markDone('${esc(j.key)}')">Done</button>`:''}</td>`,11)).join('')||`<tr><td colspan="11" class="msg">${onM?'Nothing on this machine.':'Every actioned job is on a machine. Click a tile to see its list.'}</td></tr>`}</tbody></table>
+  <div class="status">Time = stitches ÷ ${SET.spm} per minute per garment + ${SET.setup} min set-up per product, shared over the machine's heads. A machine needs a stitch count first. A stitch count typed here is offered to remember against the job's logo for next time. Choosing a machine moves the job to that machine's tile (v0.9); open the tile to see what is picked and to mark jobs Done. The warehouse still sees the job on the pick list until it is picked.</div></div>`;
 }
 function embTick(k,on){if(on)EMB_TICK.add(k);else EMB_TICK.delete(k);render()}
 function embTickAll(keys){const all=keys.every(k=>EMB_TICK.has(k));keys.forEach(k=>all?EMB_TICK.delete(k):EMB_TICK.add(k));render()}
@@ -977,7 +979,7 @@ function setPlan(k,mid,day){const j=JOBS.find(x=>x.key===k);if(!j||!can('emb'))r
   ownSave('EMB job '+j.doc+' '+j.kind+' planned '+day+(split?'':' on machine '+mid),d=>{const e=d.jobs[k]||(d.jobs[k]={co:j.co,so:j.doc,kind:j.kind,cust:j.cust});e.planDay=day;e.planAt=new Date().toISOString();e.planBy=who();
     if(!split&&mid&&mid!=='?'){e.machines={[mid]:j.qty};delete e.machine;e.machineAt=new Date().toISOString()}return true},ok=>{if(ok){build();render()}})}
 function unplan(k){const j=JOBS.find(x=>x.key===k);if(!j||!can('emb'))return;ownSave('EMB job '+j.doc+' '+j.kind+' taken off the plan',d=>{const e=d.jobs[k];if(!e)return false;delete e.planDay;return true},ok=>{if(ok){build();render()}})}
-function openPlanJob(k){FILTER.q=(JOBS.find(x=>x.key===k)||{}).doc||'';TAB='emb';OPEN=k;lsSet(LS_TAB,TAB);render()}
+function openPlanJob(k){const j=JOBS.find(x=>x.key===k)||{};FILTER.q=j.doc||'';FILTER.tile=j.machine||'';TAB='emb';OPEN=k;lsSet(LS_TAB,TAB);render()}
 // put every unplanned job on a machine (its own, else the least-loaded 6-head machine, DTF twin press for transfers) on the first day with room, earliest due first
 function autoPlan(){
   if(!can('emb'))return;const g0=planGrid();const days=g0.days,grid=g0.grid,cap=g0.cap;const noSt=g0.unplanned.filter(j=>!(j.stitches>0)).length;const unplanned=g0.unplanned.filter(j=>j.stitches>0);

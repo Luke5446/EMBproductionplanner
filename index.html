@@ -19,8 +19,9 @@ nav{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:2px;pad
 nav button{border:none;background:none;padding:12px 14px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
 nav button.on{color:var(--navy);border-bottom-color:var(--gold)}
 nav .badge{background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:5px}
-main{max-width:1320px;margin:0 auto;padding:16px 14px 70px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:14px;box-shadow:0 1px 3px rgba(20,30,50,.06);overflow:hidden}
+main{max-width:1800px;margin:0 auto;padding:16px 14px 70px}   /* v0.8.2: fills the window when zoomed out; tables scroll inside their card when zoomed in */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:14px;box-shadow:0 1px 3px rgba(20,30,50,.06);overflow:auto}
+th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--navy)}th.sortable.on{color:var(--navy)}th.sortable.on::after{content:' ▲';font-size:9px}th.sortable.on.desc::after{content:' ▼'}
 .card h2{font-size:14px;padding:11px 14px;border-bottom:1px solid var(--line);color:var(--navy);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .card h2 .r{margin-left:auto;font-size:12px;font-weight:400;color:var(--mut)}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -48,7 +49,7 @@ td.num,th.num{text-align:right}
 .sagetxt{font-size:12px;color:#4b2e9c;background:#f3effd;border-radius:5px;padding:3px 7px;margin-top:3px;display:inline-block}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .muted{color:var(--mut);font-size:12px}
-.garm{max-width:330px}.garm .pill{white-space:normal}   /* v0.8.1: garments column wraps so the date columns fit */
+.garm{max-width:min(330px,26vw)}.garm .pill{white-space:normal}   /* v0.8.1: garments column wraps so the date columns fit */
 .clip{max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msg{padding:10px 14px;font-size:13px;color:var(--mut)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
@@ -112,7 +113,7 @@ td.num,th.num{text-align:right}
 /* v0.8 (17 Dec 2026): Plan tab - machines by working day, drag jobs onto a machine/day, capacity per machine per day,
    auto-plan by due date; Logo library - every logo gets an ID (TIB-L0001 / OH-L0001) for the customer portals, image
    stored in logos/<id>.png in this repo, shown on the job, Excel WO and print; #so=<SO> link opens the order's job. */
-const VER='0.8.1';   // v0.8.1: Orders tab shows the Sage order date and promised date as their own columns
+const VER='0.8.2';   // v0.8.2: Orders tab sorts by Ordered / Promised / Due on a header click; wider layout that follows the browser zoom   // v0.8.1: Orders tab shows the Sage order date and promised date as their own columns
 const SOP_URL='https://luke5446.github.io/SOPtracker/data.json';
 const PP_URL='https://luke5446.github.io/Tibard-Productionplan/data.json';
 const PP_HTML='https://luke5446.github.io/Tibard-Productionplan/index.html';
@@ -533,14 +534,18 @@ const logoCell=j=>`${j.logoImg?`<img class="logoimg" src="${esc(j.logoImg)}" sty
 function renderOrders(){
   const base=applyFilter(JOBS.filter(j=>j.status!=='done'&&j.src==='sage'&&(!FILTER.user||j.user===FILTER.user)));
   const users=[...new Set(JOBS.filter(j=>j.src==='sage').map(j=>j.user).filter(Boolean))].sort();
-  const show=FILTER.all?base:base.filter(j=>!j.actioned||j.trNeed);   // v0.7: an actioned transfer job with no transfer code comes back until sales say
+  let show=FILTER.all?base:base.filter(j=>!j.actioned||j.trNeed);   // v0.7: an actioned transfer job with no transfer code comes back until sales say
+  if(ORD_SORT.k){const g=j=>j[ORD_SORT.k]?j[ORD_SORT.k].getTime():(ORD_SORT.d>0?9e15:-9e15);show=show.slice().sort((a,b)=>(g(a)-g(b))*ORD_SORT.d||a.doc.localeCompare(b.doc))}   // v0.8.2: click a date header to sort
+  const sth=(k,label)=>`<th class="sortable ${ORD_SORT.k===k?'on':''} ${ORD_SORT.k===k&&ORD_SORT.d<0?'desc':''}" onclick="ordSort('${k}')" title="Sort by ${label.toLowerCase()}">${label}</th>`;
   const extra=`<select onchange="FILTER.user=this.value;render()"><option value="">Every sales person</option>${users.map(u=>`<option ${FILTER.user===u?'selected':''}>${esc(u)}</option>`).join('')}</select>
    <label><input type="checkbox" class="chk" ${FILTER.all?'checked':''} onchange="FILTER.all=this.checked;render()"> show actioned too</label>`;
   return `<div class="card"><h2>Orders needing action <span class="r">${show.length} of ${base.length} jobs · sales office</span></h2>${filterBar(extra)}
-  <table><thead><tr><th>Order</th><th>Customer · put on by</th><th>Job</th><th>Garments</th><th>Sage says</th><th>Missing</th><th>Ordered</th><th>Promised</th><th>Due in EMB</th><th>Stock</th></tr></thead><tbody>
+  <table><thead><tr><th>Order</th><th>Customer · put on by</th><th>Job</th><th>Garments</th><th>Sage says</th><th>Missing</th>${sth('added','Ordered')}${sth('promised','Promised')}${sth('due','Due in EMB')}<th>Stock</th></tr></thead><tbody>
   ${show.map(j=>jobRow(j,j=>`<td>${soCell(j)}</td><td>${esc(j.cust)}<div class="muted">${esc(j.ref)}</div><div class="muted">${esc(j.user)}</div></td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">${esc(x.name.length>28?x.name.slice(0,25)+'…':x.name)} ↗</a></div>`).join('')}</td><td class="garm">${linesCell(j)}</td><td>${j.sageTxt.map(t=>`<div class="sagetxt">${esc(t)}</div>`).join('')||`<span class="muted">${j.markers.map(m=>esc(m.desc)).join('; ')||'order ref only'}</span>`}</td><td>${j.actioned?'<span class="pill p-done">actioned</span>':j.missing.map(m=>`<span class="pill p-new">${m}</span>`).join(' ')}${j.shortPromise?`<div><span class="pill p-late" title="The Sage promise date is inside the EMB lead time: change it, or warn the EMB room">promise too soon</span></div>`:''}</td><td>${fdl(j.added)}</td><td><span class="${j.shortPromise?'late':''}">${fdl(j.promised)}</span></td><td><span class="${j.late?'late':''}">${fdl(j.due)}</span></td><td>${pill(j.status)}</td>`,10)).join('')||'<tr><td colspan="10" class="msg">Nothing needs action.</td></tr>'}</tbody></table>
   <div class="status"><b>promise too soon</b> = the Sage promise date is before the EMB lead time (order date + ${SET.leadTib} working days Tibard, ${SET.leadOH} OH): move the promise date in Sage or warn the EMB room. A job needs action until every garment has a works order file, or a logo and placement are typed and saved. Open a job to upload one file for all garments, or one per garment when the logos differ. Actioned jobs move to the Actioned tab, where Undo brings them back.</div></div>`;
 }
+let ORD_SORT=lsGet('emb_ordsort',{k:'',d:1});
+function ordSort(k){ORD_SORT=ORD_SORT.k===k?(ORD_SORT.d>0?{k,d:-1}:{k:'',d:1}):{k,d:1};lsSet('emb_ordsort',ORD_SORT);render()}
 function renderActioned(){
   const list=applyFilter(JOBS.filter(j=>j.src==='sage'&&j.actioned&&(!FILTER.user||j.user===FILTER.user))).sort((a,b)=>((b.own||{}).actionedAt||'').localeCompare((a.own||{}).actionedAt||''));
   const users=[...new Set(JOBS.filter(j=>j.src==='sage').map(j=>j.user).filter(Boolean))].sort();

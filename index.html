@@ -48,6 +48,7 @@ td.num,th.num{text-align:right}
 .sagetxt{font-size:12px;color:#4b2e9c;background:#f3effd;border-radius:5px;padding:3px 7px;margin-top:3px;display:inline-block}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .muted{color:var(--mut);font-size:12px}
+.garm{max-width:330px}.garm .pill{white-space:normal}   /* v0.8.1: garments column wraps so the date columns fit */
 .clip{max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msg{padding:10px 14px;font-size:13px;color:var(--mut)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
@@ -111,7 +112,7 @@ td.num,th.num{text-align:right}
 /* v0.8 (17 Dec 2026): Plan tab - machines by working day, drag jobs onto a machine/day, capacity per machine per day,
    auto-plan by due date; Logo library - every logo gets an ID (TIB-L0001 / OH-L0001) for the customer portals, image
    stored in logos/<id>.png in this repo, shown on the job, Excel WO and print; #so=<SO> link opens the order's job. */
-const VER='0.8';
+const VER='0.8.1';   // v0.8.1: Orders tab shows the Sage order date and promised date as their own columns
 const SOP_URL='https://luke5446.github.io/SOPtracker/data.json';
 const PP_URL='https://luke5446.github.io/Tibard-Productionplan/data.json';
 const PP_HTML='https://luke5446.github.io/Tibard-Productionplan/index.html';
@@ -536,8 +537,8 @@ function renderOrders(){
   const extra=`<select onchange="FILTER.user=this.value;render()"><option value="">Every sales person</option>${users.map(u=>`<option ${FILTER.user===u?'selected':''}>${esc(u)}</option>`).join('')}</select>
    <label><input type="checkbox" class="chk" ${FILTER.all?'checked':''} onchange="FILTER.all=this.checked;render()"> show actioned too</label>`;
   return `<div class="card"><h2>Orders needing action <span class="r">${show.length} of ${base.length} jobs · sales office</span></h2>${filterBar(extra)}
-  <table><thead><tr><th>Order</th><th>Customer · put on by</th><th>Job</th><th>Garments</th><th>Sage says</th><th>Missing</th><th>Due</th><th>Stock</th></tr></thead><tbody>
-  ${show.map(j=>jobRow(j,j=>`<td>${soCell(j)}</td><td>${esc(j.cust)}<div class="muted">${esc(j.ref)}</div><div class="muted">${esc(j.user)}</div></td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">${esc(x.name.length>28?x.name.slice(0,25)+'…':x.name)} ↗</a></div>`).join('')}</td><td>${linesCell(j)}</td><td>${j.sageTxt.map(t=>`<div class="sagetxt">${esc(t)}</div>`).join('')||`<span class="muted">${j.markers.map(m=>esc(m.desc)).join('; ')||'order ref only'}</span>`}</td><td>${j.actioned?'<span class="pill p-done">actioned</span>':j.missing.map(m=>`<span class="pill p-new">${m}</span>`).join(' ')}${j.shortPromise?`<div><span class="pill p-late" title="The Sage promise date is inside the EMB lead time: change it, or warn the EMB room">promise too soon</span></div>`:''}</td><td>${dueCell(j)}</td><td>${pill(j.status)}</td>`,8)).join('')||'<tr><td colspan="8" class="msg">Nothing needs action.</td></tr>'}</tbody></table>
+  <table><thead><tr><th>Order</th><th>Customer · put on by</th><th>Job</th><th>Garments</th><th>Sage says</th><th>Missing</th><th>Ordered</th><th>Promised</th><th>Due in EMB</th><th>Stock</th></tr></thead><tbody>
+  ${show.map(j=>jobRow(j,j=>`<td>${soCell(j)}</td><td>${esc(j.cust)}<div class="muted">${esc(j.ref)}</div><div class="muted">${esc(j.user)}</div></td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">${esc(x.name.length>28?x.name.slice(0,25)+'…':x.name)} ↗</a></div>`).join('')}</td><td class="garm">${linesCell(j)}</td><td>${j.sageTxt.map(t=>`<div class="sagetxt">${esc(t)}</div>`).join('')||`<span class="muted">${j.markers.map(m=>esc(m.desc)).join('; ')||'order ref only'}</span>`}</td><td>${j.actioned?'<span class="pill p-done">actioned</span>':j.missing.map(m=>`<span class="pill p-new">${m}</span>`).join(' ')}${j.shortPromise?`<div><span class="pill p-late" title="The Sage promise date is inside the EMB lead time: change it, or warn the EMB room">promise too soon</span></div>`:''}</td><td>${fdl(j.added)}</td><td><span class="${j.shortPromise?'late':''}">${fdl(j.promised)}</span></td><td><span class="${j.late?'late':''}">${fdl(j.due)}</span></td><td>${pill(j.status)}</td>`,10)).join('')||'<tr><td colspan="10" class="msg">Nothing needs action.</td></tr>'}</tbody></table>
   <div class="status"><b>promise too soon</b> = the Sage promise date is before the EMB lead time (order date + ${SET.leadTib} working days Tibard, ${SET.leadOH} OH): move the promise date in Sage or warn the EMB room. A job needs action until every garment has a works order file, or a logo and placement are typed and saved. Open a job to upload one file for all garments, or one per garment when the logos differ. Actioned jobs move to the Actioned tab, where Undo brings them back.</div></div>`;
 }
 function renderActioned(){

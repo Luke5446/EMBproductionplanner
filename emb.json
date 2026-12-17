@@ -91,6 +91,26 @@
      ]
     }
    ]
+  },
+  "TIBARD|875773|EMB": {
+   "co": "TIBARD",
+   "so": "875773",
+   "kind": "EMB",
+   "cust": "Diverse Dining Ltd Trading as Shake Shack",
+   "wos": [
+    {
+     "path": "wo/TIB-875773-EMB-Feathers_Logo_-_Fat_Duck_-_Apron_Image.jpg",
+     "name": "Feathers Logo - Fat Duck - Apron Image.jpg",
+     "at": "2026-12-17T15:46:08.111Z",
+     "by": "Admin",
+     "lines": [
+      "TIB-SO-163753851"
+     ]
+    }
+   ],
+   "actionedAt": "2026-12-17T15:46:08.112Z",
+   "actionedBy": "Admin",
+   "promisedAt": "2027-01-18"
   }
  },
  "logos": [
@@ -100,10 +120,12 @@
    "place": "Ego Mediterranean logo, 80 mm wide, embroidered to the right sleeve as worn in blue and yellow (navy lettering, gold dots), as on the Tibard embroidery form. The stock white short sleeve jacket (CICJ0193) is picked from stock and embroidered after make-up; nothing is cut or made on this works order.",
    "at": "2026-11-26T09:09:26.933Z",
    "stitches": 2000,
-   "stitchesAt": "2026-11-26T09:09:26.933Z"
+   "stitchesAt": "2026-11-26T09:09:26.933Z",
+   "co": "TIBARD",
+   "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-11-30T12:26:00.833Z",
+ "savedAt": "2026-12-17T15:46:08.112Z",
  "users": [
   {
    "key": "emb",
@@ -150,6 +172,10 @@
    ]
   }
  ],
- "ver": "0.6",
- "manual": []
+ "ver": "0.8.2",
+ "manual": [],
+ "tcodes": [],
+ "logoSeq": {
+  "TIB": 1
+ }
 }

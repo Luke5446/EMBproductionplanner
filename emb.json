@@ -115,7 +115,10 @@
    "machines": {
     "2": 6
    },
-   "machineAt": "2026-12-17T15:56:16.920Z"
+   "machineAt": "2026-12-17T15:56:16.920Z",
+   "planDay": "2026-12-17",
+   "planAt": "2026-12-17T15:58:06.874Z",
+   "planBy": "auto"
   },
   "OLIVER HARVEY|116468|EMB": {
    "co": "OLIVER HARVEY",
@@ -140,7 +143,10 @@
    "machines": {
     "1": 10
    },
-   "machineAt": "2026-12-17T15:56:12.703Z"
+   "machineAt": "2026-12-17T15:56:12.703Z",
+   "planDay": "2026-12-17",
+   "planAt": "2026-12-17T15:58:06.874Z",
+   "planBy": "auto"
   }
  },
  "logos": [
@@ -155,7 +161,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-17T15:56:16.920Z",
+ "savedAt": "2026-12-17T15:58:06.874Z",
  "users": [
   {
    "key": "emb",

@@ -403,6 +403,15 @@
      "lines": [
       "OH-SO-32773375"
      ]
+    },
+    {
+     "path": "wo/OH-118434-EMB-OHAP300501C-1._Highland_Park_-_Logotype_-_Stacked_-_Mono_-_Regular_copy.pdf",
+     "name": "1. Highland Park - Logotype - Stacked - Mono - Regular copy.pdf",
+     "at": "2026-12-18T11:34:48.647Z",
+     "by": "Admin",
+     "lines": [
+      "OH-SO-32773399"
+     ]
     }
    ]
   }
@@ -419,7 +428,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T11:32:24.568Z",
+ "savedAt": "2026-12-18T11:34:48.647Z",
  "users": [
   {
    "key": "emb",

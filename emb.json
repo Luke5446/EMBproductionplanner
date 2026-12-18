@@ -271,6 +271,26 @@
    "actionedAt": "2026-12-18T10:21:56.700Z",
    "actionedBy": "Admin",
    "promisedAt": "2027-01-19"
+  },
+  "TIBARD|875391|EMB": {
+   "co": "TIBARD",
+   "so": "875391",
+   "kind": "EMB",
+   "cust": "MTC Operations Limited",
+   "wos": [
+    {
+     "path": "wo/TIB-875391-EMB-Pride_Silicon_Logo_003_.JPG",
+     "name": "Pride Silicon Logo (003).JPG",
+     "at": "2026-12-18T10:22:28.102Z",
+     "by": "Admin",
+     "lines": [
+      "TIB-SO-163655744"
+     ]
+    }
+   ],
+   "actionedAt": "2026-12-18T10:22:28.102Z",
+   "actionedBy": "Admin",
+   "promisedAt": "2027-01-25"
   }
  },
  "logos": [
@@ -285,7 +305,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T10:21:56.700Z",
+ "savedAt": "2026-12-18T10:22:28.102Z",
  "users": [
   {
    "key": "emb",

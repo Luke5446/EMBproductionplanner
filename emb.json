@@ -379,7 +379,11 @@
    "actionedAt": "2026-12-18T11:31:02.342Z",
    "actionedBy": "Admin",
    "promisedAt": "2026-12-21",
-   "stitches": 2000
+   "stitches": 2000,
+   "machines": {
+    "4": 100
+   },
+   "machineAt": "2026-12-18T15:21:22.283Z"
   },
   "OLIVER HARVEY|118434|EMB": {
    "co": "OLIVER HARVEY",
@@ -493,7 +497,7 @@
    "stitchesAt": "2026-12-18T15:21:17.587Z"
   }
  ],
- "savedAt": "2026-12-18T15:21:17.587Z",
+ "savedAt": "2026-12-18T15:21:22.283Z",
  "users": [
   {
    "key": "emb",

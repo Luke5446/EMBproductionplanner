@@ -118,7 +118,7 @@ td.num,th.num{text-align:right}
 /* v0.8 (17 Dec 2026): Plan tab - machines by working day, drag jobs onto a machine/day, capacity per machine per day,
    auto-plan by due date; Logo library - every logo gets an ID (TIB-L0001 / OH-L0001) for the customer portals, image
    stored in logos/<id>.png in this repo, shown on the job, Excel WO and print; #so=<SO> link opens the order's job. */
-const VER='0.10';   // v0.10: several logos per job with a stitch count each (jobs[key].logos[]); EMB queue / Plan / Done work per product of an order (marks under jobs[key].parts[base]), 'whole order' on one machine; sales press Actioned (nothing actioned automatically)   // v0.9.3: Undo on pick history rows   // v0.9.2: Actioned tab shows today's actioned jobs; earlier ones in a dated, searchable history below   // v0.9.1: pick list shows jobs already on a machine (bug: they fell between the lists); machine tiles redesigned; pick history with date + search   // v0.9: EMB queue lists only jobs not yet on a machine; a machine tile opens that machine's list, where Done lives; Actioned tab shows the machine; pick list keeps jobs already on a machine until picked   // v0.8.2: Orders tab sorts by Ordered / Promised / Due on a header click; wider layout that follows the browser zoom   // v0.8.1: Orders tab shows the Sage order date and promised date as their own columns
+const VER='0.10.2';   // v0.10.2: logos per product on the job form (untick 'same logos on every product'); stitch boxes per product's logos in the EMB queue; 'whole order' machine select removed   // v0.10.1: a job needs a logo OR a works order file (not a file per garment) before Move to Actioned stops asking   // v0.10: several logos per job with a stitch count each (jobs[key].logos[]); EMB queue / Plan / Done work per product of an order (marks under jobs[key].parts[base]), 'whole order' on one machine; sales press Actioned (nothing actioned automatically)   // v0.9.3: Undo on pick history rows   // v0.9.2: Actioned tab shows today's actioned jobs; earlier ones in a dated, searchable history below   // v0.9.1: pick list shows jobs already on a machine (bug: they fell between the lists); machine tiles redesigned; pick history with date + search   // v0.9: EMB queue lists only jobs not yet on a machine; a machine tile opens that machine's list, where Done lives; Actioned tab shows the machine; pick list keeps jobs already on a machine until picked   // v0.8.2: Orders tab sorts by Ordered / Promised / Due on a header click; wider layout that follows the browser zoom   // v0.8.1: Orders tab shows the Sage order date and promised date as their own columns
 const SOP_URL='https://luke5446.github.io/SOPtracker/data.json';
 const PP_URL='https://luke5446.github.io/Tibard-Productionplan/data.json';
 const PP_HTML='https://luke5446.github.io/Tibard-Productionplan/index.html';
@@ -451,8 +451,8 @@ function status(j){
   if(j.src==='sage'){
     j.actioned=!!o.actionedAt;
     if(j.actioned&&o.promisedAt&&iso(j.promised)!==o.promisedAt)j.promiseChanged={from:pd(o.promisedAt),to:j.promised};
-    j.missing=[];const noWo=j.lines.filter(l=>!l.wos.length);
-    if(noWo.length){if(!j.logos.length)j.missing.push('logo');if(!j.place)j.missing.push('placement');if(j.missing.length&&noWo.length<j.lines.length)j.missing=noWo.map(l=>'WO for '+l.code)}
+    // v0.10.1 (Luke's rule): a job is ready for the EMB room once it has a logo typed OR a works order file; neither = still needs action
+    j.missing=j.logos.length||j.wos.length?[]:['logo or works order file'];
   }else{j.actioned=true;j.missing=[];if(j.src==='planner')j.notes=j.notes||'Works order in the Production Plan'}
   transferStatus(j);
   if(j.src==='sage'&&j.trNeed)j.missing.push(j.trNeed);
@@ -501,6 +501,9 @@ function makeUnit(j,p){
   const o=j.own||{},multi=j.parts.length>1,po=(multi&&o.parts&&o.parts[p.base])||{};
   const u=Object.create(j);u.job=j;u.jobKey=j.key;u.part=p.base;u.multi=multi;u.key=multi?j.key+'#'+p.base:j.key;
   u.lines=p.lines;u.desc=(p.lines[0]||{}).desc||'';
+  // v0.10.2: a logo with parts[] is only on those products; one without is on every product. Stitches per garment of this product = its logos added up.
+  u.logos=j.logos.filter(l=>!l.parts||!l.parts.length||l.parts.includes(p.base));u.nLogos=Math.max(1,u.logos.length);
+  u.stitches=u.logos.length?u.logos.reduce((a,l)=>a+l.stitches,0):j.stitches;u.stitchesFrom=u.logos.length?(u.logos.some(l=>l.from==='job')?'job':u.stitches?'memory':''):j.stitchesFrom;
   pickFields(u,u.lines);
   // machines: {machineId: qty} (a split); an old o.machine is the whole job on one machine; a product with no mark of its own follows the job (whole order on one machine)
   let ms=hasOwn(po,'machines')?po.machines||{}:(o.machines&&Object.keys(o.machines).length?o.machines:(o.machine?{[o.machine]:u.qty}:{}));
@@ -511,9 +514,9 @@ function makeUnit(j,p){
   u.planDay=pd(hasOwn(po,'planDay')?po.planDay:o.planDay);u.planLate=!!(u.planDay&&j.due&&u.planDay>j.due);   // v0.8: planned after its EMB due date
   statusChain(u);
   // minutes per machine: that machine's share of the garments at its heads, plus the set-up per product per logo
-  const mins=id=>{const m=MACHINES.find(x=>x.id===id);const q=u.machines[id]||u.qty;return j.stitches>0?Math.round((q*j.stitches/SET.spm+SET.setup*Math.max(1,u.lines.length)*j.nLogos)/(m?m.heads:6)):0};
+  const mins=id=>{const m=MACHINES.find(x=>x.id===id);const q=u.machines[id]||u.qty;return u.stitches>0?Math.round((q*u.stitches/SET.spm+SET.setup*Math.max(1,u.lines.length)*u.nLogos)/(m?m.heads:6)):0};
   u.minutesBy={};Object.keys(u.machines).forEach(id=>u.minutesBy[id]=mins(id));
-  u.minutes=j.stitches>0?(Object.keys(u.machines).length?Object.values(u.minutesBy).reduce((a,b)=>a+b,0):mins('')):0;
+  u.minutes=u.stitches>0?(Object.keys(u.machines).length?Object.values(u.minutesBy).reduce((a,b)=>a+b,0):mins('')):0;
   return u;
 }
 const unitOf=k=>UNITS.find(u=>u.key===k)||JOBS.find(j=>j.key===k)||null;
@@ -625,10 +628,12 @@ function renderActioned(){
 function jobDetail(j){
   const o=j.own||{};const w=(can('orders')&&j.src==='sage')||(can('stock')&&j.src==='manual');
   const logoOpts=OWN.logos.filter(l=>!l.acct||l.acct===j.acct);
-  const ph=j.sageTxt.join(' / ');
+  const ph=j.sageTxt.join(' / ');let ri=0;
+  const perPart=j.parts.length>1&&(LOGO_PER[j.jobKey]!=null?LOGO_PER[j.jobKey]:j.logos.some(l=>l.parts&&l.parts.length));   // v0.10.2: logos typed per product
   let h=`<div class="detail">${j.logos.filter(l=>l.img).map(l=>`<img class="logoimg" src="${esc(l.img)}" style="float:right;margin-left:10px" title="${esc(l.name)}">`).join('')}
-   <div id="logoRows" data-ph="${esc(ph)}">${(j.logos.length?j.logos:[{}]).map((l,i)=>logoRowHtml(l,i,w,ph)).join('')}<datalist id="logos">${logoOpts.map(l=>`<option value="${esc(l.name)}">${esc((l.id?l.id+' · ':'')+(l.cust||''))}</option>`).join('')}</datalist></div>
-   ${w&&j.src!=='planner'?`<div style="margin:-2px 0 8px"><button class="btn btn-grey btn-sm" onclick="addLogoRow()">+ Add another logo</button> <span class="muted">one row per logo on the garments (e.g. chest logo + sleeve logo); each gets its own stitch count in the EMB queue</span></div>`:''}
+   ${j.parts.length>1&&j.src!=='planner'?`<label style="display:block;margin-bottom:6px"><input type="checkbox" class="chk" ${perPart?'':'checked'} ${w?'':'disabled'} onchange="LOGO_PER[\'${esc(j.jobKey)}\']=!this.checked;render()"> same logos on every product</label>`:''}
+   <div id="logoRows" data-ph="${esc(ph)}">${perPart?j.parts.map(p=>{const ls=j.logos.filter(l=>l.parts&&l.parts.includes(p.base));return `<div class="lgrp" data-part="${esc(p.base)}" style="border-left:3px solid var(--line);padding-left:10px;margin-bottom:8px"><div style="margin-bottom:4px"><span class="code">${esc(p.base)}</span> <span class="muted">${esc((p.lines[0]||{}).desc||'')} · ${p.lines.reduce((a,l)=>a+l.out,0)} garments</span></div>${(ls.length?ls:[{}]).map(l=>logoRowHtml(l,ri++,w,ph,p.base)).join('')}${w?`<button class="btn btn-grey btn-sm" onclick="addLogoRow('${esc(p.base)}')">+ Add another logo for ${esc(p.base)}</button>`:''}</div>`}).join(''):(j.logos.length?j.logos:[{}]).map(l=>logoRowHtml(l,ri++,w,ph,'')).join('')}<datalist id="logos">${logoOpts.map(l=>`<option value="${esc(l.name)}">${esc((l.id?l.id+' · ':'')+(l.cust||''))}</option>`).join('')}</datalist></div>
+   ${w&&j.src!=='planner'?`<div style="margin:-2px 0 8px">${perPart?'':`<button class="btn btn-grey btn-sm" onclick="addLogoRow('')">+ Add another logo</button> `}<span class="muted">one row per logo on the garments (e.g. chest logo + sleeve logo); each gets its own stitch count in the EMB queue${j.parts.length>1?'; untick "same logos on every product" when the products carry different logos':''}</span></div>`:''}
    <div class="grid">
    <div class="field"><label>Thread colours</label><input id="f_col" value="${esc(j.colours)}" ${w?'':'disabled'}></div>
    <div class="field"><label>Notes for the EMB room</label><input id="f_notes" value="${esc(j.src==='sage'?j.notes:'')}" ${w?'':'disabled'}></div></div>
@@ -652,11 +657,17 @@ function jobDetail(j){
   return h;
 }
 // v0.10: one row per logo on the job form
-function logoRowHtml(l,i,w,ph){return `<div class="lrow" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:6px"><div class="field" style="flex:1"><label>Logo / design${i?' '+(i+1):''}</label><input id="f_logo_${i}" list="logos" value="${esc(l.name||'')}" ${w?'':'disabled'} placeholder="e.g. Klondyke main logo">${l.id?`<div class="muted">Logo ID <span class="lid">${esc(l.id)}</span>${l.img?'':' · no image yet – add it on the Logos tab'}${l.stitches?' · '+l.stitches+' stitches':''}</div>`:l.name?'<div class="muted">Save to give this logo an ID</div>':''}</div><div class="field" style="flex:1"><label>Placement</label><input id="f_place_${i}" value="${esc(l.place||'')}" ${w?'':'disabled'} placeholder="${esc(ph||'')}"></div>${w&&i?`<a href="#" class="rm" style="margin-top:22px" title="Remove this logo" onclick="event.preventDefault();this.closest('.lrow').remove()">✕</a>`:''}</div>`}
-function addLogoRow(){const c=document.getElementById('logoRows');if(!c)return;const n=c.querySelectorAll('.lrow').length;c.querySelector('datalist').insertAdjacentHTML('beforebegin',logoRowHtml({},n,true,c.dataset.ph));const e=document.getElementById('f_logo_'+n);if(e)e.focus()}
+let LOGO_PER={};   // v0.10.2: job key -> true while the form shows logos per product (before the first save decides it)
+function logoRowHtml(l,i,w,ph,part){return `<div class="lrow" data-part="${esc(part||'')}" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:6px"><div class="field" style="flex:1"><label>Logo / design${i?' '+(i+1):''}</label><input id="f_logo_${i}" list="logos" value="${esc(l.name||'')}" ${w?'':'disabled'} placeholder="e.g. Klondyke main logo">${l.id?`<div class="muted">Logo ID <span class="lid">${esc(l.id)}</span>${l.img?'':' · no image yet – add it on the Logos tab'}${l.stitches?' · '+l.stitches+' stitches':''}</div>`:l.name?'<div class="muted">Save to give this logo an ID</div>':''}</div><div class="field" style="flex:1"><label>Placement</label><input id="f_place_${i}" value="${esc(l.place||'')}" ${w?'':'disabled'} placeholder="${esc(ph||'')}"></div>${w?`<a href="#" class="rm" style="margin-top:22px" title="Remove this logo" onclick="event.preventDefault();this.closest('.lrow').remove()">✕</a>`:''}</div>`}
+function addLogoRow(part){const c=document.getElementById('logoRows');if(!c)return;const n=c.querySelectorAll('.lrow').length;
+  const grp=part?c.querySelector(`.lgrp[data-part="${CSS.escape(part)}"]`):null;const html=logoRowHtml({},n,true,c.dataset.ph,part||'');
+  if(grp){const rows=grp.querySelectorAll('.lrow');(rows[rows.length-1]||grp.firstElementChild).insertAdjacentHTML('afterend',html)}else c.querySelector('datalist').insertAdjacentHTML('beforebegin',html);
+  const e=document.getElementById('f_logo_'+n);if(e)e.focus()}
 function saveJob(k){
   const j=jobOf(k);if(!j||!can('orders'))return;
-  const rows=[...document.querySelectorAll('#logoRows .lrow')].map(r=>{const n=r.querySelector('input[id^=f_logo_]'),p=r.querySelector('input[id^=f_place_]');return {name:n?n.value.trim():'',place:p?p.value.trim():''}}).filter(l=>l.name);
+  const raw=[...document.querySelectorAll('#logoRows .lrow')].map(r=>{const n=r.querySelector('input[id^=f_logo_]'),p=r.querySelector('input[id^=f_place_]');return {name:n?n.value.trim():'',place:p?p.value.trim():'',part:r.dataset.part||''}}).filter(l=>l.name);
+  const rows=[];raw.forEach(l=>{const x=rows.find(y=>y.name.toLowerCase()===l.name.toLowerCase());if(!x){rows.push({name:l.name,place:l.place,parts:l.part?[l.part]:[]});return}if(!l.part)x.parts=[];else if(x.parts.length)x.parts.push(l.part);if(!x.place)x.place=l.place});
+  delete LOGO_PER[j.key];
   const v={colours:val('f_col'),notes:val('f_notes')};
   ownSave('EMB job '+j.doc+' '+j.kind+' updated',d=>{
     const e=d.jobs[k]||{};Object.assign(e,v,{co:j.co,so:j.doc,kind:j.kind,cust:j.cust});
@@ -664,7 +675,7 @@ function saveJob(k){
     e.logos=rows.map(l=>{let lg=d.logos.find(x=>x.name.toLowerCase()===l.name.toLowerCase());
       if(!lg){lg={id:nextLogoId(d,j.co),co:j.co,name:l.name,acct:j.acct,cust:j.cust,place:l.place,stitches:0,at:new Date().toISOString()};d.logos.push(lg)}
       const prev=old.find(x=>(x.name||'').toLowerCase()===l.name.toLowerCase());
-      return {name:l.name,place:l.place,logoId:lg.id,stitches:prev?+prev.stitches||0:0}});
+      const out={name:l.name,place:l.place,logoId:lg.id,stitches:prev?+prev.stitches||0:0};if(l.parts.length)out.parts=l.parts;return out});
     // the single-logo fields stay in step for older readers (Actioned history, Order tracker)
     e.logo=e.logos.map(l=>l.name).join(' + ');e.place=[...new Set(e.logos.map(l=>l.place).filter(Boolean))].join(' / ');e.logoId=e.logos.map(l=>l.logoId).join(', ');delete e.stitches;
     d.jobs[k]=e;return true;
@@ -791,13 +802,12 @@ function renderEmb(){
     const n=Object.keys(u.machines).length;
     let h=`<select ${w?'':'disabled'} onchange="setMachine('${esc(u.key)}',this.value)">${mopts(n===1?u.machine:'')}${n>1?`<option selected>Split: ${esc(u.machineList)}</option>`:''}</select>`;
     if(w)h+=`<div><a href="#" class="muted" onclick="event.preventDefault();splitMachines('${esc(u.key)}')">split between machines</a></div>`;
-    if(u.multi&&firstOf.has(u.key)&&!onM)h+=`<div class="muted" style="margin-top:4px" title="Put every product of this order on the same machine">whole order <select ${w?'':'disabled'} onchange="setMachineAll('${esc(u.jobKey)}',this.value)">${mopts('')}</select></div>`;
     if(u.src==='planner'&&u.logMachine)h+=`<div class="muted">planner: machine ${esc(u.logMachine)}</div>`;
     return h};
   // v0.10: one stitch box per logo (one box when the order has one logo); the time uses every logo added up
-  const stCell=u=>{const j=u.job||u;const st='style="width:80px;border:1px solid var(--line);border-radius:5px;padding:4px"';
-    if(j.logos.length<2)return `<input type="number" min="0" ${st} value="${j.stitches||''}" ${w?'':'disabled'} onchange="setStitches('${esc(u.key)}',this.value,0)">${j.stitchesFrom==='memory'?'<div class="muted">from logo memory</div>':''}`;
-    return j.logos.map(l=>`<div style="display:flex;gap:5px;align-items:center;margin:2px 0"><input type="number" min="0" ${st.replace('80px','70px')} value="${l.stitches||''}" ${w?'':'disabled'} onchange="setStitches('${esc(u.key)}',this.value,${l.i})" title="${esc(l.name)}"><span class="muted clip" style="max-width:120px" title="${esc(l.name)}${l.from==='memory'?' (from logo memory)':''}">${esc(l.name)}</span></div>`).join('')+`<div class="muted">${j.stitches} per garment</div>`};
+  const stCell=u=>{const st='style="width:80px;border:1px solid var(--line);border-radius:5px;padding:4px"';const lg=u.logos||[];
+    if(lg.length<2)return `<input type="number" min="0" ${st} value="${u.stitches||''}" ${w?'':'disabled'} onchange="setStitches('${esc(u.key)}',this.value,${lg.length?lg[0].i:0})">${u.stitchesFrom==='memory'?'<div class="muted">from logo memory</div>':lg.length?'':'<div class="muted" title="Type the logos on the job (Orders tab) to get a box per logo">no logo typed</div>'}`;
+    return lg.map(l=>`<div style="display:flex;gap:5px;align-items:center;margin:2px 0"><input type="number" min="0" ${st.replace('80px','70px')} value="${l.stitches||''}" ${w?'':'disabled'} onchange="setStitches('${esc(u.key)}',this.value,${l.i})" title="${esc(l.name)}"><span class="muted clip" style="max-width:120px" title="${esc(l.name)}${l.from==='memory'?' (from logo memory)':''}">${esc(l.name)}</span></div>`).join('')+`<div class="muted">${u.stitches} per garment</div>`};
   const partCell=u=>u.multi?`<div><span class="pill p-grey" title="One product of this order: its other products are rows of their own and can go on other machines">${esc(u.part)} · ${u.job.parts.findIndex(p=>p.base===u.part)+1} of ${u.job.parts.length}</span></div>`:'';
   const cap=(SET.hoursDay||7.5)*60;const unQ=every.filter(u=>!Object.keys(u.machines).length).length;
   const mt=(m)=>{const n=nBy[m.id]||0,mins=byM[m.id]||0;const cls=mins>cap?'over':mins>cap*0.7?'heavy':n?'busy':'';return `<div class="mtile ${/^DTF/.test(m.id)?'dtf':''} ${cls} ${FILTER.tile===m.id?'on':''}" onclick="FILTER.tile=FILTER.tile==='${m.id}'?'':'${m.id}';render()"><div class="mh">${esc(m.name.replace(' (single head)',''))}</div><div class="mn">${n}</div><div class="ms">${n===1?'live job':'live jobs'}${mins?' · '+Math.round(mins/60*10)/10+' h':''}${n?' · '+(pkBy[m.id]||0)+' picked':''}${m.heads===1?' · single head':''}</div></div>`};
@@ -812,7 +822,7 @@ function renderEmb(){
    <td class="num">${u.minutes||'<span class="muted">–</span>'}${Object.keys(u.machines).length>1?`<div class="muted">${Object.keys(u.machines).map(id=>(MACHINES.find(m=>m.id===id)||{name:id}).name.replace(/ \(.*\)/,'')+' '+u.minutesBy[id]).join(' · ')}</div>`:''}</td>
    <td onclick="event.stopPropagation()">${machCell(u)}</td>
    <td onclick="event.stopPropagation()">${w&&onM?`<button class="btn btn-green btn-sm" onclick="markDone('${esc(u.key)}')">Done</button>`:''}</td>`,11)).join('')||`<tr><td colspan="11" class="msg">${onM?'Nothing on this machine.':'Every actioned job is on a machine. Click a tile to see its list.'}</td></tr>`}</tbody></table>
-  <div class="status">Time = stitches (every logo added up) ÷ ${SET.spm} per minute per garment + ${SET.setup} min set-up per product per logo, shared over the machine's heads. A machine needs a stitch count first; an order with several logos has a box per logo. A stitch count typed here is offered to remember against the logo for next time. An order with several products (e.g. hats, aprons and t-shirts) is one row per product so each can go on its own machine; <b>whole order</b> puts them all on one. Choosing a machine moves the row to that machine's tile; open the tile to see what is picked and to mark products Done. The Order tracker releases the order once every product is Done. The warehouse still sees the order on the pick list until it is picked.</div></div>`;
+  <div class="status">Time = stitches (every logo added up) ÷ ${SET.spm} per minute per garment + ${SET.setup} min set-up per product per logo, shared over the machine's heads. A machine needs a stitch count first; an order with several logos has a box per logo. A stitch count typed here is offered to remember against the logo for next time. An order with several products (e.g. hats, aprons and t-shirts) is one row per product so each can go on its own machine. Choosing a machine moves the row to that machine's tile; open the tile to see what is picked and to mark products Done. The Order tracker releases the order once every product is Done. The warehouse still sees the order on the pick list until it is picked.</div></div>`;
 }
 function embTick(k,on){if(on)EMB_TICK.add(k);else EMB_TICK.delete(k);render()}
 function embTickAll(keys){const all=keys.every(k=>EMB_TICK.has(k));keys.forEach(k=>all?EMB_TICK.delete(k):EMB_TICK.add(k));render()}
@@ -835,7 +845,7 @@ function setStitches(k,v,i){
 }
 function setMachine(k,m){const u=unitOf(k);if(!u||!can('emb'))return;const j=u.job||u;
   if(m&&!MACHINES.find(x=>x.id===m)){render();return}
-  if(m&&!(j.stitches>0)){alert('Type the stitch count first: a job cannot go on a machine without it.');render();return}
+  if(m&&!(u.stitches>0)){alert('Type the stitch count first: a job cannot go on a machine without it.');render();return}
   ownSave('EMB job '+j.doc+' '+j.kind+(u.multi?' '+u.part:'')+(m?' on machine '+m:' taken off machine'),d=>{const r=partRec(jobRec(d,j),u);r.machines=m?{[m]:u.qty}:{};delete r.machine;r.machineAt=m?new Date().toISOString():'';return true},ok=>{if(ok){build();render()}})}
 // v0.10: every product of the order on the one machine (the products' own machine marks are cleared so they follow the job)
 function setMachineAll(k,m){const j=jobOf(k);if(!j||!can('emb'))return;

@@ -460,6 +460,34 @@
    },
    "unactionedAt": "2026-12-18T12:16:56.477Z",
    "unactionedBy": "Admin"
+  },
+  "TIBARD|877877|EMB": {
+   "colours": "",
+   "notes": "",
+   "co": "TIBARD",
+   "so": "877877",
+   "kind": "EMB",
+   "cust": "Q Hotels - Chesford Grange Hotel",
+   "actionedAt": "2026-12-18T15:40:06.421Z",
+   "actionedBy": "Admin",
+   "promisedAt": "2027-01-12",
+   "logos": [
+    {
+     "name": "TST",
+     "place": "Left chest",
+     "logoId": "TIB-L0005",
+     "parts": [
+      "CICJ0193LL01"
+     ],
+     "places": {
+      "CICJ0193LL01": "Left chest"
+     },
+     "stitches": 0
+    }
+   ],
+   "logo": "TST",
+   "place": "Left chest",
+   "logoId": "TIB-L0005"
   }
  },
  "logos": [
@@ -533,7 +561,7 @@
    "imgAt": "2026-12-18T15:39:36.663Z"
   }
  ],
- "savedAt": "2026-12-18T15:39:36.663Z",
+ "savedAt": "2026-12-18T15:40:06.421Z",
  "users": [
   {
    "key": "emb",

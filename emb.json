@@ -455,9 +455,19 @@
    "at": "2026-12-18T15:01:41.072Z",
    "img": "logos/TIB-L0002.png",
    "imgAt": "2026-12-18T15:01:47.009Z"
+  },
+  {
+   "id": "TIB-L0003",
+   "co": "TIBARD",
+   "name": "Test",
+   "acct": "STOST001",
+   "cust": "Stonegate Pub Co Ltd",
+   "place": "",
+   "stitches": 0,
+   "at": "2026-12-18T15:02:16.548Z"
   }
  ],
- "savedAt": "2026-12-18T15:01:47.009Z",
+ "savedAt": "2026-12-18T15:02:16.548Z",
  "users": [
   {
    "key": "emb",
@@ -508,6 +518,6 @@
  "manual": [],
  "tcodes": [],
  "logoSeq": {
-  "TIB": 2
+  "TIB": 3
  }
 }

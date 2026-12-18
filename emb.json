@@ -378,7 +378,8 @@
    "cust": "Knoops Procurement",
    "actionedAt": "2026-12-18T11:31:02.342Z",
    "actionedBy": "Admin",
-   "promisedAt": "2026-12-21"
+   "promisedAt": "2026-12-21",
+   "stitches": 2000
   },
   "OLIVER HARVEY|118434|EMB": {
    "co": "OLIVER HARVEY",
@@ -479,9 +480,20 @@
    "at": "2026-12-18T15:18:59.127Z",
    "img": "logos/TIB-L0004.png",
    "imgAt": "2026-12-18T15:19:02.507Z"
+  },
+  {
+   "id": "OH-L0001",
+   "co": "OLIVER HARVEY",
+   "name": "Knoops logo",
+   "acct": "KNO003",
+   "cust": "Knoops Procurement",
+   "place": "Knoops logo, design \"Knoops 7cm\", embroidered to the top centre of the bib ALL IN WHITE: a solid white circle with the K left unstitched so it shows in the slate grey cloth. There is no green: the circle is NOT filled green. Design 69.9 mm wide x 69.9 mm high, 8971 stitches, 1 colour change, 1 colour: needle 1 Madeira Polyneon 40 colour 1801 (white), 53.10 m thread. Design cost £8.97.",
+   "at": "2026-12-18T15:21:17.587Z",
+   "stitches": 2000,
+   "stitchesAt": "2026-12-18T15:21:17.587Z"
   }
  ],
- "savedAt": "2026-12-18T15:19:02.507Z",
+ "savedAt": "2026-12-18T15:21:17.587Z",
  "users": [
   {
    "key": "emb",
@@ -532,6 +544,7 @@
  "manual": [],
  "tcodes": [],
  "logoSeq": {
-  "TIB": 4
+  "TIB": 4,
+  "OH": 1
  }
 }

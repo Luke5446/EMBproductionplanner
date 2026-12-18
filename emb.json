@@ -438,10 +438,8 @@
      "cust": "Adam Handling Collection"
     }
    },
-   "unactionedAt": "2026-12-18T11:39:42.296Z",
-   "unactionedBy": "Admin",
-   "actionedAt": "2026-12-18T11:50:14.643Z",
-   "actionedBy": "Admin"
+   "unactionedAt": "2026-12-18T12:16:56.477Z",
+   "unactionedBy": "Admin"
   }
  },
  "logos": [
@@ -456,7 +454,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T11:50:14.643Z",
+ "savedAt": "2026-12-18T12:16:56.477Z",
  "users": [
   {
    "key": "emb",
@@ -503,7 +501,7 @@
    ]
   }
  ],
- "ver": "0.10",
+ "ver": "0.10.2",
  "manual": [],
  "tcodes": [],
  "logoSeq": {

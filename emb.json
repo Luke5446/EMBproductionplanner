@@ -275,7 +275,37 @@
    "actionedBy": "Admin",
    "promisedAt": "2026-12-18",
    "pickPrintedAt": "2026-12-18T10:23:01.089Z",
-   "pickPrintedLast": "2026-12-18T10:23:01.089Z"
+   "pickPrintedLast": "2026-12-18T10:23:01.089Z",
+   "picks": {
+    "TIB-SO-163436592": {
+     "qty": 2,
+     "at": "2026-12-18T10:23:41.408Z",
+     "by": "Admin",
+     "code": "TSUC106MM08",
+     "cust": "William Strike Limited - HEA93"
+    },
+    "TIB-SO-163436609": {
+     "qty": 1,
+     "at": "2026-12-18T10:23:41.408Z",
+     "by": "Admin",
+     "code": "SSGD056XL08",
+     "cust": "William Strike Limited - HEA93"
+    },
+    "TIB-SO-163436665": {
+     "qty": 2,
+     "at": "2026-12-18T10:23:41.408Z",
+     "by": "Admin",
+     "code": "HTBC244S/M03",
+     "cust": "William Strike Limited - HEA93"
+    },
+    "TIB-SO-163436670": {
+     "qty": 4,
+     "at": "2026-12-18T10:23:41.408Z",
+     "by": "Admin",
+     "code": "HTBC244L/XL03",
+     "cust": "William Strike Limited - HEA93"
+    }
+   }
   },
   "TIBARD|874961|EMB": {
    "co": "TIBARD",
@@ -348,7 +378,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T10:23:29.584Z",
+ "savedAt": "2026-12-18T10:23:41.408Z",
  "users": [
   {
    "key": "emb",

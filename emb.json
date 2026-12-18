@@ -116,8 +116,9 @@
     "3": 6
    },
    "machineAt": "2026-12-17T16:04:39.274Z",
-   "planAt": "2026-12-17T16:04:39.274Z",
-   "planBy": "Admin"
+   "planAt": "2026-12-18T10:17:44.959Z",
+   "planBy": "auto",
+   "planDay": "2026-12-18"
   },
   "OLIVER HARVEY|116468|EMB": {
    "co": "OLIVER HARVEY",
@@ -143,8 +144,9 @@
     "1": 10
    },
    "machineAt": "2026-12-17T15:56:12.703Z",
-   "planAt": "2026-12-17T15:58:06.874Z",
-   "planBy": "auto"
+   "planAt": "2026-12-18T10:17:44.959Z",
+   "planBy": "auto",
+   "planDay": "2026-12-18"
   },
   "TIBARD|872657|EMB": {
    "co": "TIBARD",
@@ -178,7 +180,10 @@
      "code": "JPTAYLORXS15",
      "cust": "Z Hotels ZHH Ltd"
     }
-   }
+   },
+   "planDay": "2026-12-18",
+   "planAt": "2026-12-18T10:17:44.959Z",
+   "planBy": "auto"
   }
  },
  "logos": [
@@ -193,7 +198,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T10:17:01.167Z",
+ "savedAt": "2026-12-18T10:17:44.959Z",
  "users": [
   {
    "key": "emb",

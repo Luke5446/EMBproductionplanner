@@ -467,9 +467,19 @@
    "at": "2026-12-18T15:02:16.548Z",
    "img": "logos/TIB-L0003.png",
    "imgAt": "2026-12-18T15:02:20.933Z"
+  },
+  {
+   "id": "TIB-L0004",
+   "co": "TIBARD",
+   "name": "Newrest Inflight UK Ltd logo",
+   "acct": "NEW010",
+   "cust": "Newrest Inflight UK Ltd",
+   "place": "",
+   "stitches": 0,
+   "at": "2026-12-18T15:18:59.127Z"
   }
  ],
- "savedAt": "2026-12-18T15:02:20.933Z",
+ "savedAt": "2026-12-18T15:18:59.127Z",
  "users": [
   {
    "key": "emb",
@@ -516,10 +526,10 @@
    ]
   }
  ],
- "ver": "0.10.3",
+ "ver": "0.10.4",
  "manual": [],
  "tcodes": [],
  "logoSeq": {
-  "TIB": 3
+  "TIB": 4
  }
 }

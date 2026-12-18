@@ -104,7 +104,8 @@
      "code": "TSUC127LL03",
      "cust": "Pizza Express Restaurants Ltd"
     }
-   }
+   },
+   "stitches": 1000
   },
   "wo|WO-1940": {
    "co": "TIBARD",
@@ -379,7 +380,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T10:33:06.324Z",
+ "savedAt": "2026-12-18T10:39:11.863Z",
  "users": [
   {
    "key": "emb",

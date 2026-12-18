@@ -64,9 +64,24 @@
    "so": "872107",
    "kind": "EMB",
    "cust": "Pizza Express Restaurants Ltd",
-   "wos": [],
+   "wos": [
+    {
+     "path": "wo/TIB-872107-EMB-Logo.jpg",
+     "name": "Logo.jpg",
+     "at": "2026-12-18T10:18:20.865Z",
+     "by": "Admin",
+     "lines": [
+      "TIB-SO-162738851",
+      "TIB-SO-162738856",
+      "TIB-SO-162738863"
+     ]
+    }
+   ],
    "unactionedAt": "2026-11-26T12:21:21.338Z",
-   "unactionedBy": "Admin"
+   "unactionedBy": "Admin",
+   "actionedAt": "2026-12-18T10:18:20.865Z",
+   "actionedBy": "Admin",
+   "promisedAt": "2027-01-31"
   },
   "wo|WO-1940": {
    "co": "TIBARD",
@@ -198,7 +213,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T10:17:44.959Z",
+ "savedAt": "2026-12-18T10:18:20.865Z",
  "users": [
   {
    "key": "emb",

@@ -387,15 +387,6 @@
    "cust": "Adam Handling Collection",
    "wos": [
     {
-     "path": "wo/OH-118434-EMB-OHAP300505-Pride_Silicon_Logo_003_.JPG",
-     "name": "Pride Silicon Logo (003).JPG",
-     "at": "2026-12-18T11:32:10.155Z",
-     "by": "Admin",
-     "lines": [
-      "OH-SO-32773371"
-     ]
-    },
-    {
      "path": "wo/OH-118434-EMB-OHAP3005248-Logo.jpg",
      "name": "Logo.jpg",
      "at": "2026-12-18T11:32:24.568Z",
@@ -454,7 +445,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T12:16:56.477Z",
+ "savedAt": "2026-12-18T12:21:11.027Z",
  "users": [
   {
    "key": "emb",

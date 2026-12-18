@@ -255,7 +255,8 @@
      "code": "MTRUC922MM03",
      "cust": "Sentinel Procurement Solutions Ltd"
     }
-   }
+   },
+   "stitches": 0
   },
   "TIBARD|874439|EMB": {
    "co": "TIBARD",
@@ -497,7 +498,7 @@
    "stitchesAt": "2026-12-18T15:21:17.587Z"
   }
  ],
- "savedAt": "2026-12-18T15:21:44.925Z",
+ "savedAt": "2026-12-18T15:35:10.038Z",
  "users": [
   {
    "key": "emb",
@@ -544,7 +545,7 @@
    ]
   }
  ],
- "ver": "0.10.4",
+ "ver": "0.11",
  "manual": [],
  "tcodes": [],
  "logoSeq": {

@@ -383,9 +383,7 @@
    "machines": {
     "4": 100
    },
-   "machineAt": "2026-12-18T15:21:22.283Z",
-   "doneAt": "2026-12-18T15:21:34.770Z",
-   "doneBy": "Admin"
+   "machineAt": "2026-12-18T15:21:22.283Z"
   },
   "OLIVER HARVEY|118434|EMB": {
    "co": "OLIVER HARVEY",
@@ -499,7 +497,7 @@
    "stitchesAt": "2026-12-18T15:21:17.587Z"
   }
  ],
- "savedAt": "2026-12-18T15:21:34.770Z",
+ "savedAt": "2026-12-18T15:21:44.925Z",
  "users": [
   {
    "key": "emb",

@@ -105,7 +105,11 @@
      "cust": "Pizza Express Restaurants Ltd"
     }
    },
-   "stitches": 3000
+   "stitches": 3000,
+   "machines": {
+    "3": 328
+   },
+   "machineAt": "2026-12-18T10:42:33.947Z"
   },
   "wo|WO-1940": {
    "co": "TIBARD",
@@ -380,7 +384,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T10:42:16.241Z",
+ "savedAt": "2026-12-18T10:42:33.947Z",
  "users": [
   {
    "key": "emb",

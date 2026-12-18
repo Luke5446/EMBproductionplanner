@@ -199,6 +199,26 @@
    "planDay": "2026-12-18",
    "planAt": "2026-12-18T10:17:44.959Z",
    "planBy": "auto"
+  },
+  "TIBARD|873440|EMB": {
+   "co": "TIBARD",
+   "so": "873440",
+   "kind": "EMB",
+   "cust": "Sentinel Procurement Solutions Ltd",
+   "wos": [
+    {
+     "path": "wo/TIB-873440-EMB-Pride_Silicon_Logo_003_.JPG",
+     "name": "Pride Silicon Logo (003).JPG",
+     "at": "2026-12-18T10:20:36.237Z",
+     "by": "Admin",
+     "lines": [
+      "TIB-SO-163091127"
+     ]
+    }
+   ],
+   "actionedAt": "2026-12-18T10:20:36.237Z",
+   "actionedBy": "Admin",
+   "promisedAt": "2026-12-18"
   }
  },
  "logos": [
@@ -213,7 +233,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T10:18:20.865Z",
+ "savedAt": "2026-12-18T10:20:36.237Z",
  "users": [
   {
    "key": "emb",

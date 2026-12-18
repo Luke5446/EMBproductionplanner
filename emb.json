@@ -226,7 +226,17 @@
    },
    "planDay": "2026-12-18",
    "planAt": "2026-12-18T10:17:44.959Z",
-   "planBy": "auto"
+   "planBy": "auto",
+   "doneQty": 4,
+   "waste": 1,
+   "doneLog": [
+    {
+     "at": "2026-12-18T15:37:26.523Z",
+     "by": "Admin",
+     "qty": 4,
+     "waste": 1
+    }
+   ]
   },
   "TIBARD|873440|EMB": {
    "co": "TIBARD",
@@ -511,7 +521,7 @@
    "stitchesAt": "2026-12-18T15:21:17.587Z"
   }
  ],
- "savedAt": "2026-12-18T15:35:44.048Z",
+ "savedAt": "2026-12-18T15:37:26.523Z",
  "users": [
   {
    "key": "emb",

@@ -273,7 +273,9 @@
    ],
    "actionedAt": "2026-12-18T10:21:09.035Z",
    "actionedBy": "Admin",
-   "promisedAt": "2026-12-18"
+   "promisedAt": "2026-12-18",
+   "pickPrintedAt": "2026-12-18T10:23:01.089Z",
+   "pickPrintedLast": "2026-12-18T10:23:01.089Z"
   },
   "TIBARD|874961|EMB": {
    "co": "TIBARD",
@@ -337,7 +339,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T10:22:47.098Z",
+ "savedAt": "2026-12-18T10:23:01.089Z",
  "users": [
   {
    "key": "emb",

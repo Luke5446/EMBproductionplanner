@@ -443,9 +443,19 @@
    "stitchesAt": "2026-11-26T09:09:26.933Z",
    "co": "TIBARD",
    "id": "TIB-L0001"
+  },
+  {
+   "id": "TIB-L0002",
+   "co": "TIBARD",
+   "name": "Bucks",
+   "acct": "STOST001",
+   "cust": "Stonegate Pub Co Ltd",
+   "place": "",
+   "stitches": 0,
+   "at": "2026-12-18T15:01:41.072Z"
   }
  ],
- "savedAt": "2026-12-18T12:21:11.027Z",
+ "savedAt": "2026-12-18T15:01:41.072Z",
  "users": [
   {
    "key": "emb",
@@ -492,10 +502,10 @@
    ]
   }
  ],
- "ver": "0.10.2",
+ "ver": "0.10.3",
  "manual": [],
  "tcodes": [],
  "logoSeq": {
-  "TIB": 1
+  "TIB": 2
  }
 }

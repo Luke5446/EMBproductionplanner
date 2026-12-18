@@ -324,7 +324,16 @@
    ],
    "actionedAt": "2026-12-18T10:22:28.102Z",
    "actionedBy": "Admin",
-   "promisedAt": "2027-01-25"
+   "promisedAt": "2027-01-25",
+   "picks": {
+    "TIB-SO-163655744": {
+     "qty": 1,
+     "at": "2026-12-18T10:23:29.584Z",
+     "by": "Admin",
+     "code": "JPAQ048XL03",
+     "cust": "MTC Operations Limited"
+    }
+   }
   }
  },
  "logos": [
@@ -339,7 +348,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T10:23:01.089Z",
+ "savedAt": "2026-12-18T10:23:29.584Z",
  "users": [
   {
    "key": "emb",

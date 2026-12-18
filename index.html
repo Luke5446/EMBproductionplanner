@@ -40,6 +40,11 @@ td.num,th.num{text-align:right}
 .tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
 .tile b{font-size:24px;color:var(--navy);display:block}.tile span{font-size:12px;color:var(--mut)}
 .tile.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,162,75,.35)}
+/* v0.9.1 machine tiles: name on top, coloured job count below */
+.mtile{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.mtile .mh{background:var(--navy);color:#fff;font-weight:700;font-size:14px;padding:8px 12px;letter-spacing:.2px}.mtile.q .mh{background:var(--steel)}.mtile.dtf .mh{background:var(--purple)}
+.mtile .mn{font-size:34px;font-weight:700;padding:6px 12px 0;line-height:1.1;color:#9aa3b2}.mtile.busy .mn{color:var(--green)}.mtile.heavy .mn{color:var(--amber)}.mtile.over .mn{color:var(--red)}
+.mtile .ms{font-size:12px;color:var(--mut);padding:0 12px 10px}.mtile.on{box-shadow:0 0 0 3px rgba(201,162,75,.55);border-color:var(--gold)}
 .detail{background:#fafbfd;padding:12px 14px;border-bottom:1px solid var(--line)}
 .detail .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .field label{display:block;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
@@ -113,7 +118,7 @@ td.num,th.num{text-align:right}
 /* v0.8 (17 Dec 2026): Plan tab - machines by working day, drag jobs onto a machine/day, capacity per machine per day,
    auto-plan by due date; Logo library - every logo gets an ID (TIB-L0001 / OH-L0001) for the customer portals, image
    stored in logos/<id>.png in this repo, shown on the job, Excel WO and print; #so=<SO> link opens the order's job. */
-const VER='0.9';   // v0.9: EMB queue lists only jobs not yet on a machine; a machine tile opens that machine's list, where Done lives; Actioned tab shows the machine; pick list keeps jobs already on a machine until picked   // v0.8.2: Orders tab sorts by Ordered / Promised / Due on a header click; wider layout that follows the browser zoom   // v0.8.1: Orders tab shows the Sage order date and promised date as their own columns
+const VER='0.9.1';   // v0.9.1: pick list shows jobs already on a machine (bug: they fell between the lists); machine tiles redesigned; pick history with date + search   // v0.9: EMB queue lists only jobs not yet on a machine; a machine tile opens that machine's list, where Done lives; Actioned tab shows the machine; pick list keeps jobs already on a machine until picked   // v0.8.2: Orders tab sorts by Ordered / Promised / Due on a header click; wider layout that follows the browser zoom   // v0.8.1: Orders tab shows the Sage order date and promised date as their own columns
 const SOP_URL='https://luke5446.github.io/SOPtracker/data.json';
 const PP_URL='https://luke5446.github.io/Tibard-Productionplan/data.json';
 const PP_HTML='https://luke5446.github.io/Tibard-Productionplan/index.html';
@@ -455,6 +460,8 @@ function status(j){
   const waits=j.lines.filter(l=>!l.picked&&!l.onShelf);
   j.pick=waits.length===0?'ready':waits.every(l=>l.wait.every(x=>x.t==='wo'||x.t==='smpend'))?'wo':'waiting';
   j.shortLines=waits.length;
+  // v0.9.1: pick status on its own, so a job already on a machine still shows on the pick list
+  j.pickStatus=j.pickState==='all'?'picked':j.pickState==='part'?'part':j.pickPrinted?'picking':j.pick==='ready'?'ready':j.pick==='wo'?'production':'waiting';
   if(j.doneAt)j.status='done';
   else if(j.machine)j.status='machine';
   else if(j.pickState==='all')j.status='picked';
@@ -514,7 +521,7 @@ function render(){
   document.getElementById('main').innerHTML=h;
 }
 // re-render while typing in the search box without losing the cursor
-let Q_T=null;function renderKeep(inp){clearTimeout(Q_T);Q_T=setTimeout(()=>{render();const e=document.getElementById('qIn');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},150)}
+let Q_T=null;function renderKeep(inp){const id=(inp&&inp.id)||'qIn';clearTimeout(Q_T);Q_T=setTimeout(()=>{render();const e=document.getElementById(id);if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},150)}
 function go(t){TAB=t;OPEN=null;FILTER.tile='';lsSet(LS_TAB,t);render()}
 function filterBar(extra){
   return `<div class="filters"><select onchange="FILTER.co=this.value;render()"><option value="">Both companies</option><option value="TIBARD" ${FILTER.co==='TIBARD'?'selected':''}>Tibard</option><option value="OLIVER HARVEY" ${FILTER.co==='OLIVER HARVEY'?'selected':''}>Oliver Harvey</option></select>
@@ -627,9 +634,9 @@ function who(){let w='';try{w=localStorage.getItem('emb_who')||''}catch(e){}if(!
 function renderPick(){
   const all=applyFilter(JOBS.filter(j=>j.status!=='done'&&j.pickState!=='all'&&j.actioned));   // v0.9: a job already put on a machine stays here until it is picked   // only actioned jobs reach the warehouse
   const w=can('pick');
-  const ready=all.filter(j=>j.status==='ready'),picking=all.filter(j=>j.status==='picking'||j.status==='part'),prod=all.filter(j=>j.status==='production'),wait=all.filter(j=>j.status==='waiting');
+  const ready=all.filter(j=>j.pickStatus==='ready'),picking=all.filter(j=>j.pickStatus==='picking'||j.pickStatus==='part'),prod=all.filter(j=>j.pickStatus==='production'),wait=all.filter(j=>j.pickStatus==='waiting');
   const ticked=[...TICK].filter(k=>ready.some(j=>j.key===k));
-  const lineRows=(j,showPick)=>j.lines.map((l,i)=>`<tr ${i===0?'style="border-top:2px solid var(--line)"':''}>${i===0?`<td rowspan="${j.lines.length}">${showPick==='tick'?`<input type="checkbox" class="chk" ${TICK.has(j.key)?'checked':''} onchange="tick('${esc(j.key)}',this.checked)"> `:''}${soCell(j)}<div style="margin-top:4px">${pill(j.status)}${j.actioned?'':' <span class="pill p-new">sales to action</span>'}</div><div style="margin-top:6px"><button class="btn btn-grey btn-sm" onclick="printPick(['${esc(j.key)}'])">${j.pickPrinted?'Reprint':'Print pick list'}</button></div></td><td rowspan="${j.lines.length}">${esc(j.cust)}<div class="muted">${esc(j.ref)}</div></td><td rowspan="${j.lines.length}">${kindPill(j.kind)}${logoCell(j)}${trCell(j)}</td>`:''}
+  const lineRows=(j,showPick)=>j.lines.map((l,i)=>`<tr ${i===0?'style="border-top:2px solid var(--line)"':''}>${i===0?`<td rowspan="${j.lines.length}">${showPick==='tick'?`<input type="checkbox" class="chk" ${TICK.has(j.key)?'checked':''} onchange="tick('${esc(j.key)}',this.checked)"> `:''}${soCell(j)}<div style="margin-top:4px">${pill(j.pickStatus)}${j.machineList?` <span class="pill p-conf" title="Already on a machine - pick it next">${esc(j.machineList)}</span>`:''}${j.actioned?'':' <span class="pill p-new">sales to action</span>'}</div><div style="margin-top:6px"><button class="btn btn-grey btn-sm" onclick="printPick(['${esc(j.key)}'])">${j.pickPrinted?'Reprint':'Print pick list'}</button></div></td><td rowspan="${j.lines.length}">${esc(j.cust)}<div class="muted">${esc(j.ref)}</div></td><td rowspan="${j.lines.length}">${kindPill(j.kind)}${logoCell(j)}${trCell(j)}</td>`:''}
     <td><span class="code">${esc(l.base||l.code)}</span>${l.base&&l.base!==l.code?` <span class="muted">→ ${esc(l.code)}</span>`:''}<div class="desc">${esc(l.desc)}</div></td><td class="num"><b>${l.out}</b></td><td>${l.bin?`<span class="bin">${esc(l.bin)}</span>`:'<span class="muted">–</span>'}</td>
     <td>${l.onShelf?`<span class="pill p-stock">in stock</span>${l.free!=null?`<div class="muted">${l.free} free</div>`:''}`:`<span class="pill ${l.wait.every(x=>x.t==='wo'||x.t==='smpend')?'p-wo':'p-short'}">${esc(waitText(l))||'short'}</span>${l.free!=null?`<div class="muted">${l.free} free</div>`:''}`}</td>
     <td>${l.picked?`<span class="pill p-pick">picked</span> <span class="muted">${fdt(l.pickedAt)}</span>${w&&!l.logPicked?` <button class="btn btn-grey btn-sm" onclick="pickLine('${esc(j.key)}','${esc(l.key)}',0)">Undo</button>`:''}`:(w?`<button class="btn btn-green btn-sm" onclick="pickLine('${esc(j.key)}','${esc(l.key)}',${l.out})">Picked</button>`:'<span class="muted">not picked</span>')}</td>
@@ -642,19 +649,39 @@ function renderPick(){
   ${(!FILTER.tile||FILTER.tile==='picking')?group('Picking','pick list printed, garments being picked',picking,''):''}
   ${(!FILTER.tile||FILTER.tile==='prod')?group('Waiting on a production works order','special makes being made in the Production Plan; the EMB-only stock works orders are in the lists above',prod,''):''}
   ${(!FILTER.tile||FILTER.tile==='wait')?group('Waiting on stock','back-to-back PO, container or nothing on order',wait,''):''}
+  ${pickHistory()}
   <div class="status">Stock is served to the oldest promised date first, the Order tracker's rule, with Sage's allocation respected. Only jobs the sales office has actioned appear here. Printing a pick list puts the job in <b>Picking</b>. Bins come from BinFinder's stock file${BIN.ok?'':' (not read)'}. ${w?'':'View only: sign in as the warehouse to print and mark picks.'}</div>`;
 }
+// v0.9.1: what has been picked - every pick mark in emb.json (kept after the order leaves the Sage paste), newest first, by day, with a search
+let PH={q:'',from:'',to:'',open:false};
+function pickHistory(){
+  const rows=[];Object.keys(OWN.jobs).forEach(k=>{const e=OWN.jobs[k];if(!e||!e.picks)return;const j=JOBS.find(x=>x.key===k);
+    Object.keys(e.picks).forEach(lk=>{const p=e.picks[lk];if(!p||!p.at)return;const ln=j&&j.lines.find(l=>l.key===lk);
+      rows.push({at:p.at,day:p.at.slice(0,10),co:e.co||(j&&j.co)||'',so:e.so||(j&&j.doc)||k.split('|')[1]||'',kind:e.kind||(j&&j.kind)||'',cust:p.cust||e.cust||(j&&j.cust)||'',code:p.code||(ln&&ln.code)||lk.split('-').pop(),qty:p.qty||0,by:p.by||'',done:!!e.doneAt})})});
+  rows.sort((a,b)=>b.at.localeCompare(a.at));
+  const q=PH.q.trim().toLowerCase();
+  const list=rows.filter(r=>(!PH.from||r.day>=PH.from)&&(!PH.to||r.day<=PH.to)&&(!q||r.so.toLowerCase().includes(q)||r.cust.toLowerCase().includes(q)||r.code.toLowerCase().includes(q)||r.by.toLowerCase().includes(q)));
+  const days=[...new Set(list.map(r=>r.day))];
+  const body=!PH.open?'':`<div class="filters"><input placeholder="SO, customer, code or name" value="${esc(PH.q)}" oninput="PH.q=this.value;renderKeep(this)" id="qIn2" style="min-width:220px"> from <input type="date" value="${PH.from}" onchange="PH.from=this.value;render()"> to <input type="date" value="${PH.to}" onchange="PH.to=this.value;render()"> <a href="#" class="muted" onclick="event.preventDefault();PH.q='';PH.from='';PH.to='';render()">clear</a> <a href="#" class="muted" onclick="event.preventDefault();pickHistoryCsv()">Export CSV</a></div>
+   <table><thead><tr><th>Picked</th><th>Order</th><th>Customer</th><th>Job</th><th>Code</th><th class="num">Qty</th><th>By</th><th>EMB</th></tr></thead><tbody>
+   ${days.map(d=>`<tr><td colspan="8" style="background:#f7f9fc;font-weight:600;color:var(--navy)">${fdl(pd(d))} ${pd(d).toLocaleDateString('en-GB',{weekday:'long'})} <span class="muted">· ${list.filter(r=>r.day===d).length} lines</span></td></tr>`+list.filter(r=>r.day===d).map(r=>`<tr><td class="muted">${fdt(r.at).slice(-5)}</td><td>${coTag(r.co)}<span class="code">${esc(r.so)}</span></td><td>${esc(r.cust)}</td><td>${kindPill(r.kind)}</td><td><span class="code">${esc(r.code)}</span></td><td class="num">${r.qty}</td><td>${esc(r.by)}</td><td>${r.done?'<span class="pill p-done">done</span>':''}</td></tr>`).join('')).join('')||'<tr><td colspan="8" class="msg">Nothing picked yet'+(q||PH.from||PH.to?' that matches':'')+'.</td></tr>'}</tbody></table>`;
+  return `<div class="card"><h2 style="cursor:pointer" onclick="PH.open=!PH.open;render()">${PH.open?'▾':'▸'} Pick history <span class="r">${rows.length} lines picked · newest first · click to ${PH.open?'hide':'show'}</span></h2>${body}</div>`;
+}
+function pickHistoryCsv(){const rows=[];document.querySelectorAll('#main table tbody tr').forEach(()=>{});const q=PH.q.trim().toLowerCase();const out=[['Picked','Company','SO','Customer','Job','Code','Qty','By']];
+  Object.keys(OWN.jobs).forEach(k=>{const e=OWN.jobs[k];if(!e||!e.picks)return;Object.keys(e.picks).forEach(lk=>{const p=e.picks[lk];if(!p||!p.at)return;const day=p.at.slice(0,10);const r=[p.at.replace('T',' ').slice(0,16),e.co||'',e.so||'',p.cust||e.cust||'',e.kind||'',p.code||lk.split('-').pop(),p.qty||0,p.by||''];
+    if((!PH.from||day>=PH.from)&&(!PH.to||day<=PH.to)&&(!q||r.join(' ').toLowerCase().includes(q)))out.push(r)})});
+  const csv=out.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='emb-pick-history-'+iso(today())+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function tick(k,on){if(on)TICK.add(k);else TICK.delete(k);render()}
 function tickAll(keys){const all=keys.every(k=>TICK.has(k));keys.forEach(k=>all?TICK.delete(k):TICK.add(k));render()}
 function pickLine(jk,lk,qty){
   const j=JOBS.find(x=>x.key===jk);if(!j||!can('pick'))return;
   ownSave('EMB pick '+j.doc+' '+lk.split('-').pop()+(qty?' picked':' undone'),d=>{const e=d.jobs[jk]||(d.jobs[jk]={co:j.co,so:j.doc,kind:j.kind,cust:j.cust});e.picks=e.picks||{};
-    if(qty)e.picks[lk]={qty,at:new Date().toISOString(),by:who()};else delete e.picks[lk];return true},ok=>{if(ok){build();render()}});
+    if(qty){const ln=j.lines.find(l=>l.key===lk);e.picks[lk]={qty,at:new Date().toISOString(),by:who(),code:ln?ln.code:'',cust:j.cust}}else delete e.picks[lk];return true},ok=>{if(ok){build();render()}});
 }
 function pickAll(jk){
   const j=JOBS.find(x=>x.key===jk);if(!j||!can('pick'))return;
   ownSave('EMB pick '+j.doc+' '+j.kind+' all picked',d=>{const e=d.jobs[jk]||(d.jobs[jk]={co:j.co,so:j.doc,kind:j.kind,cust:j.cust});e.picks=e.picks||{};const at=new Date().toISOString(),by=who();
-    j.lines.forEach(l=>{if(!e.picks[l.key])e.picks[l.key]={qty:l.out,at,by}});return true},ok=>{if(ok){build();render()}});
+    j.lines.forEach(l=>{if(!e.picks[l.key])e.picks[l.key]={qty:l.out,at,by,code:l.code,cust:j.cust}});return true},ok=>{if(ok){build();render()}});
 }
 function printPick(keys){
   const js=keys.map(k=>JOBS.find(j=>j.key===k)).filter(Boolean);if(!js.length)return;
@@ -689,7 +716,9 @@ function renderEmb(){
     const sel=`<select ${w?'':'disabled'} onchange="setMachine('${esc(j.key)}',this.value)"><option value="">– choose –</option>${MACHINES.map(m=>`<option value="${m.id}" ${j.machine===m.id&&Object.keys(j.machines).length===1?'selected':''}>${m.name}</option>`).join('')}${Object.keys(j.machines).length>1?`<option selected>Split: ${esc(j.machineList)}</option>`:''}</select>`;
     return sel+(w?`<div><a href="#" class="muted" onclick="event.preventDefault();splitMachines('${esc(j.key)}')">split between machines</a></div>`:'')+(j.src==='planner'&&j.logMachine?`<div class="muted">planner: machine ${esc(j.logMachine)}</div>`:'');
   };
-  return `<div class="tiles"><div class="tile ${FILTER.tile?'':'on'}" onclick="FILTER.tile='';render()"><b>${every.filter(j=>!Object.keys(j.machines).length).length}</b><span>to put on a machine</span></div>${MACHINES.map(m=>`<div class="tile ${FILTER.tile===m.id?'on':''}" onclick="FILTER.tile=FILTER.tile==='${m.id}'?'':'${m.id}';render()"><b>${nBy[m.id]||0}</b><span>${m.name}${byM[m.id]?' · '+Math.round(byM[m.id]/60*10)/10+' h':''}${nBy[m.id]?' · '+(pkBy[m.id]||0)+' picked':''}</span></div>`).join('')}</div>
+  const cap=(SET.hoursDay||7.5)*60;const unQ=every.filter(j=>!Object.keys(j.machines).length).length;
+  const mt=(m)=>{const n=nBy[m.id]||0,mins=byM[m.id]||0;const cls=mins>cap?'over':mins>cap*0.7?'heavy':n?'busy':'';return `<div class="mtile ${/^DTF/.test(m.id)?'dtf':''} ${cls} ${FILTER.tile===m.id?'on':''}" onclick="FILTER.tile=FILTER.tile==='${m.id}'?'':'${m.id}';render()"><div class="mh">${esc(m.name.replace(' (single head)',''))}</div><div class="mn">${n}</div><div class="ms">${n===1?'live job':'live jobs'}${mins?' · '+Math.round(mins/60*10)/10+' h':''}${n?' · '+(pkBy[m.id]||0)+' picked':''}${m.heads===1?' · single head':''}</div></div>`};
+  return `<div class="tiles"><div class="mtile q ${unQ?'busy':''} ${FILTER.tile?'':'on'}" onclick="FILTER.tile='';render()"><div class="mh">Queue</div><div class="mn">${unQ}</div><div class="ms">to put on a machine</div></div>${MACHINES.map(mt).join('')}</div>
   ${changed?`<div class="err"><b>${changed} job${changed>1?'s have':' has'} a changed promise date</b> since the sales office actioned it. Each is flagged in the Due column with the old and new date; press OK once planned for it.</div>`:''}
   <div class="card"><h2>${onM?esc(onM.name)+' <span class="muted" style="font-weight:400">· <a href="#" onclick="event.preventDefault();FILTER.tile=\'\';render()">back to the queue</a></span>':'EMB queue'} <span class="r">${list.length} ${onM?'jobs on this machine · picked first, then by due date · mark Done here':'actioned jobs not yet on a machine · picked first, then by due date'}</span><button class="btn btn-gold btn-sm" ${ticked.length?'':'disabled'} onclick="printJobs(${JSON.stringify(ticked).replace(/"/g,'&quot;')})">Print ${ticked.length} ticked WO${ticked.length===1?'':'s'}</button><button class="btn btn-grey btn-sm" onclick="embTickAll(${JSON.stringify(sorted.map(j=>j.key)).replace(/"/g,'&quot;')})">Tick all</button></h2>${filterBar()}
   <table><thead><tr><th></th><th>Order</th><th>Customer</th><th>Job</th><th>Garments</th><th>Picked</th><th>Due</th><th>Stitches</th><th class="num">Est. min</th><th>Machine</th><th></th></tr></thead><tbody>

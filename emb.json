@@ -164,7 +164,8 @@
    ],
    "actionedAt": "2026-12-18T09:52:41.513Z",
    "actionedBy": "Admin",
-   "promisedAt": "2026-12-09"
+   "promisedAt": "2026-12-09",
+   "stitches": 1000
   }
  },
  "logos": [
@@ -179,7 +180,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T09:52:41.513Z",
+ "savedAt": "2026-12-18T09:59:16.636Z",
  "users": [
   {
    "key": "emb",

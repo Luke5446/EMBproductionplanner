@@ -169,7 +169,16 @@
    "machines": {
     "2": 5
    },
-   "machineAt": "2026-12-18T09:59:31.457Z"
+   "machineAt": "2026-12-18T09:59:31.457Z",
+   "picks": {
+    "TIB-SO-162871456": {
+     "qty": 5,
+     "at": "2026-12-18T10:17:01.167Z",
+     "by": "Admin",
+     "code": "JPTAYLORXS15",
+     "cust": "Z Hotels ZHH Ltd"
+    }
+   }
   }
  },
  "logos": [
@@ -184,7 +193,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T09:59:31.457Z",
+ "savedAt": "2026-12-18T10:17:01.167Z",
  "users": [
   {
    "key": "emb",
@@ -231,7 +240,7 @@
    ]
   }
  ],
- "ver": "0.9",
+ "ver": "0.9.1",
  "manual": [],
  "tcodes": [],
  "logoSeq": {

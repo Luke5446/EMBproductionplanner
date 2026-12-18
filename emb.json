@@ -334,7 +334,8 @@
    ],
    "actionedAt": "2026-12-18T10:21:56.700Z",
    "actionedBy": "Admin",
-   "promisedAt": "2027-01-19"
+   "promisedAt": "2027-01-19",
+   "stitches": 1000
   },
   "TIBARD|875391|EMB": {
    "co": "TIBARD",
@@ -378,7 +379,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T10:23:41.408Z",
+ "savedAt": "2026-12-18T10:33:06.324Z",
  "users": [
   {
    "key": "emb",

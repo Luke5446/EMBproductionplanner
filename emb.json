@@ -242,6 +242,23 @@
    "actionedAt": "2026-12-18T10:21:09.035Z",
    "actionedBy": "Admin",
    "promisedAt": "2026-12-18"
+  },
+  "TIBARD|874961|EMB": {
+   "co": "TIBARD",
+   "so": "874961",
+   "kind": "EMB",
+   "cust": "Z Hotels ZHH Ltd",
+   "wos": [
+    {
+     "path": "wo/TIB-874961-EMB-TSSS258LL489-Pride_Silicon_Logo.jpeg",
+     "name": "Pride Silicon Logo.jpeg",
+     "at": "2026-12-18T10:21:43.728Z",
+     "by": "Admin",
+     "lines": [
+      "TIB-SO-163557403"
+     ]
+    }
+   ]
   }
  },
  "logos": [
@@ -256,7 +273,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T10:21:09.035Z",
+ "savedAt": "2026-12-18T10:21:43.728Z",
  "users": [
   {
    "key": "emb",

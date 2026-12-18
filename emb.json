@@ -543,7 +543,15 @@
    ],
    "logo": "Ego Restaurants logo + Aramark Ltd logo",
    "place": "Left chest",
-   "logoId": "TIB-L0001, OH-L0002"
+   "logoId": "TIB-L0001, OH-L0002",
+   "parts": {
+    "BWR238XLL03/14": {
+     "machines": {
+      "1": 1
+     },
+     "machineAt": "2026-12-18T15:42:04.895Z"
+    }
+   }
   }
  },
  "logos": [
@@ -629,7 +637,7 @@
    "imgAt": "2026-12-18T15:40:59.373Z"
   }
  ],
- "savedAt": "2026-12-18T15:41:16.221Z",
+ "savedAt": "2026-12-18T15:42:04.895Z",
  "users": [
   {
    "key": "emb",

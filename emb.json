@@ -488,6 +488,62 @@
    "logo": "TST",
    "place": "Left chest",
    "logoId": "TIB-L0005"
+  },
+  "OLIVER HARVEY|118709|EMB": {
+   "colours": "",
+   "notes": "",
+   "co": "OLIVER HARVEY",
+   "so": "118709",
+   "kind": "EMB",
+   "cust": "Aramark Ltd",
+   "actionedAt": "2026-12-18T15:41:16.221Z",
+   "actionedBy": "Admin",
+   "promisedAt": "2026-12-22",
+   "logos": [
+    {
+     "name": "Ego Restaurants logo",
+     "place": "Left chest",
+     "logoId": "TIB-L0001",
+     "parts": [
+      "TS04241LL03",
+      "OHCJSUFFOLK4601",
+      "BWR238XMM03/14",
+      "BWR238XLL03/14",
+      "BWR238XXL03/14"
+     ],
+     "places": {
+      "TS04241LL03": "Left chest",
+      "OHCJSUFFOLK4601": "Left chest",
+      "BWR238XMM03/14": "Left chest",
+      "BWR238XLL03/14": "Left chest",
+      "BWR238XXL03/14": "Left chest"
+     },
+     "stitches": 0
+    },
+    {
+     "name": "Aramark Ltd logo",
+     "place": "Left chest",
+     "logoId": "OH-L0002",
+     "parts": [
+      "TS04241LL03",
+      "OHCJSUFFOLK4601",
+      "BWR238XMM03/14",
+      "BWR238XLL03/14",
+      "BWR238XXL03/14"
+     ],
+     "places": {
+      "TS04241LL03": "Left chest",
+      "OHCJSUFFOLK4601": "Left chest",
+      "BWR238XMM03/14": "Left chest",
+      "BWR238XLL03/14": "Left chest",
+      "BWR238XXL03/14": "Left chest"
+     },
+     "stitches": 0
+    }
+   ],
+   "logo": "Ego Restaurants logo + Aramark Ltd logo",
+   "place": "Left chest",
+   "logoId": "TIB-L0001, OH-L0002"
   }
  },
  "logos": [
@@ -573,7 +629,7 @@
    "imgAt": "2026-12-18T15:40:59.373Z"
   }
  ],
- "savedAt": "2026-12-18T15:40:59.373Z",
+ "savedAt": "2026-12-18T15:41:16.221Z",
  "users": [
   {
    "key": "emb",

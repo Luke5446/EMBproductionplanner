@@ -341,7 +341,15 @@
    "actionedAt": "2026-12-18T10:21:56.700Z",
    "actionedBy": "Admin",
    "promisedAt": "2027-01-19",
-   "stitches": 1000
+   "stitches": 1000,
+   "parts": {
+    "TSSS255XL489": {
+     "machines": {
+      "1": 4
+     },
+     "machineAt": "2026-12-18T15:35:15.148Z"
+    }
+   }
   },
   "TIBARD|875391|EMB": {
    "co": "TIBARD",
@@ -498,7 +506,7 @@
    "stitchesAt": "2026-12-18T15:21:17.587Z"
   }
  ],
- "savedAt": "2026-12-18T15:35:10.038Z",
+ "savedAt": "2026-12-18T15:35:15.148Z",
  "users": [
   {
    "key": "emb",

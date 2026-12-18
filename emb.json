@@ -416,7 +416,30 @@
    ],
    "actionedAt": "2026-12-18T11:34:58.213Z",
    "actionedBy": "Admin",
-   "promisedAt": "2026-12-21"
+   "promisedAt": "2026-12-21",
+   "picks": {
+    "OH-SO-32773371": {
+     "qty": 50,
+     "at": "2026-12-18T11:35:15.289Z",
+     "by": "Admin",
+     "code": "OHAP300505",
+     "cust": "Adam Handling Collection"
+    },
+    "OH-SO-32773375": {
+     "qty": 20,
+     "at": "2026-12-18T11:35:15.289Z",
+     "by": "Admin",
+     "code": "OHAP3005248",
+     "cust": "Adam Handling Collection"
+    },
+    "OH-SO-32773399": {
+     "qty": 20,
+     "at": "2026-12-18T11:35:15.289Z",
+     "by": "Admin",
+     "code": "OHAP300501C",
+     "cust": "Adam Handling Collection"
+    }
+   }
   }
  },
  "logos": [
@@ -431,7 +454,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T11:34:58.213Z",
+ "savedAt": "2026-12-18T11:35:15.289Z",
  "users": [
   {
    "key": "emb",

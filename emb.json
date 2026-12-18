@@ -81,7 +81,30 @@
    "unactionedBy": "Admin",
    "actionedAt": "2026-12-18T10:18:20.865Z",
    "actionedBy": "Admin",
-   "promisedAt": "2027-01-31"
+   "promisedAt": "2027-01-31",
+   "picks": {
+    "TIB-SO-162738851": {
+     "qty": 86,
+     "at": "2026-12-18T10:22:39.532Z",
+     "by": "Admin",
+     "code": "HTBC64503/03",
+     "cust": "Pizza Express Restaurants Ltd"
+    },
+    "TIB-SO-162738856": {
+     "qty": 232,
+     "at": "2026-12-18T10:22:39.532Z",
+     "by": "Admin",
+     "code": "APPR15403",
+     "cust": "Pizza Express Restaurants Ltd"
+    },
+    "TIB-SO-162738863": {
+     "qty": 10,
+     "at": "2026-12-18T10:22:39.532Z",
+     "by": "Admin",
+     "code": "TSUC127LL03",
+     "cust": "Pizza Express Restaurants Ltd"
+    }
+   }
   },
   "wo|WO-1940": {
    "co": "TIBARD",
@@ -305,7 +328,7 @@
    "id": "TIB-L0001"
   }
  ],
- "savedAt": "2026-12-18T10:22:28.102Z",
+ "savedAt": "2026-12-18T10:22:39.532Z",
  "users": [
   {
    "key": "emb",

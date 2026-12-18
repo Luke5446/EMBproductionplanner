@@ -528,10 +528,12 @@
    "cust": "Q Hotels - Chesford Grange Hotel",
    "place": "",
    "stitches": 0,
-   "at": "2026-12-18T15:39:33.061Z"
+   "at": "2026-12-18T15:39:33.061Z",
+   "img": "logos/TIB-L0005.png",
+   "imgAt": "2026-12-18T15:39:36.663Z"
   }
  ],
- "savedAt": "2026-12-18T15:39:33.061Z",
+ "savedAt": "2026-12-18T15:39:36.663Z",
  "users": [
   {
    "key": "emb",

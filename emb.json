@@ -620,7 +620,7 @@
       "OHCJSMDEVON4001": "Left chest",
       "OHCJSMDEVON4401": "Left chest"
      },
-     "stitches": 0
+     "stitches": 1000
     }
    ],
    "logo": "Mapp Developments Ltd T/A The Peacock at Barlow logo + Mapp Developments Ltd T/A The Peacock at Barlow logo 2",
@@ -742,13 +742,14 @@
    "acct": "MAP002",
    "cust": "Mapp Developments Ltd T/A The Peacock at Barlow",
    "place": "",
-   "stitches": 0,
+   "stitches": 1000,
    "at": "2026-12-21T09:33:22.561Z",
    "img": "logos/OH-L0005.png",
-   "imgAt": "2026-12-21T09:33:25.767Z"
+   "imgAt": "2026-12-21T09:33:25.767Z",
+   "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-21T09:37:11.553Z",
+ "savedAt": "2026-12-21T09:37:21.832Z",
  "users": [
   {
    "key": "emb",

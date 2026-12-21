@@ -658,7 +658,16 @@
    ],
    "logo": "The Ledbury logo",
    "place": "Centre bib",
-   "logoId": "OH-L0003"
+   "logoId": "OH-L0003",
+   "picks": {
+    "OH-SO-32843778": {
+     "qty": 10,
+     "at": "2026-12-21T13:54:21.363Z",
+     "by": "Admin",
+     "code": "OHAPP054401C",
+     "cust": "The Ledbury"
+    }
+   }
   },
   "OLIVER HARVEY|118749|EMB": {
    "colours": "",
@@ -986,7 +995,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-21T13:54:17.356Z",
+ "savedAt": "2026-12-21T13:54:21.363Z",
  "users": [
   {
    "key": "emb",

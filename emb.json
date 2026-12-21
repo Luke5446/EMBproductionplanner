@@ -813,6 +813,33 @@
    "logo": "Ego Restaurants logo",
    "place": "Left chest",
    "logoId": "TIB-L0001"
+  },
+  "OLIVER HARVEY|118689|EMB": {
+   "notes": "",
+   "co": "OLIVER HARVEY",
+   "so": "118689",
+   "kind": "EMB",
+   "cust": "Liverpool Football Club and Athletics Ground Ltd",
+   "actionedAt": "2026-12-21T12:49:41.034Z",
+   "actionedBy": "Admin",
+   "promisedAt": "2026-12-21",
+   "logos": [
+    {
+     "name": "Bucks",
+     "place": "Left chest",
+     "logoId": "TIB-L0002",
+     "parts": [
+      "OHCJSMSTRATFORD4601"
+     ],
+     "places": {
+      "OHCJSMSTRATFORD4601": "Left chest"
+     },
+     "stitches": 0
+    }
+   ],
+   "logo": "Bucks",
+   "place": "Left chest",
+   "logoId": "TIB-L0002"
   }
  },
  "logos": [
@@ -936,7 +963,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-21T12:29:46.072Z",
+ "savedAt": "2026-12-21T12:49:41.034Z",
  "users": [
   {
    "key": "emb",
@@ -983,7 +1010,7 @@
    ]
   }
  ],
- "ver": "0.12",
+ "ver": "0.13",
  "manual": [],
  "tcodes": [],
  "logoSeq": {

@@ -648,6 +648,36 @@
      },
      "machineAt": "2026-12-21T09:38:34.729Z"
     }
+   },
+   "picks": {
+    "OH-SO-32843860": {
+     "qty": 3,
+     "at": "2026-12-21T09:40:51.440Z",
+     "by": "Admin",
+     "code": "OHCJSMDEVON4001",
+     "cust": "Mapp Developments Ltd T/A The Peacock at Barlow"
+    },
+    "OH-SO-32843864": {
+     "qty": 2,
+     "at": "2026-12-21T09:40:51.440Z",
+     "by": "Admin",
+     "code": "OHCJSMDEVON4401",
+     "cust": "Mapp Developments Ltd T/A The Peacock at Barlow"
+    },
+    "OH-SO-32843869": {
+     "qty": 1,
+     "at": "2026-12-21T09:40:51.440Z",
+     "by": "Admin",
+     "code": "OHSHARPIE03",
+     "cust": "Mapp Developments Ltd T/A The Peacock at Barlow"
+    },
+    "OH-SO-32843871": {
+     "qty": 1,
+     "at": "2026-12-21T09:40:51.440Z",
+     "by": "Admin",
+     "code": "OHAIRFRESHENER31",
+     "cust": "Mapp Developments Ltd T/A The Peacock at Barlow"
+    }
    }
   }
  },
@@ -772,7 +802,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-21T09:38:34.729Z",
+ "savedAt": "2026-12-21T09:40:51.440Z",
  "users": [
   {
    "key": "emb",

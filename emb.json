@@ -839,7 +839,16 @@
    ],
    "logo": "Bucks",
    "place": "Left chest",
-   "logoId": "TIB-L0002"
+   "logoId": "TIB-L0002",
+   "picks": {
+    "OH-SO-32825289": {
+     "qty": 5,
+     "at": "2026-12-21T12:50:05.717Z",
+     "by": "Admin",
+     "code": "OHCJSMSTRATFORD4601",
+     "cust": "Liverpool Football Club and Athletics Ground Ltd"
+    }
+   }
   }
  },
  "logos": [
@@ -963,7 +972,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-21T12:49:41.034Z",
+ "savedAt": "2026-12-21T12:50:05.717Z",
  "users": [
   {
    "key": "emb",

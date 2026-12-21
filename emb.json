@@ -637,9 +637,19 @@
    "at": "2026-12-18T15:40:55.831Z",
    "img": "logos/OH-L0002.png",
    "imgAt": "2026-12-18T15:40:59.373Z"
+  },
+  {
+   "id": "OH-L0003",
+   "co": "OLIVER HARVEY",
+   "name": "The Ledbury logo",
+   "acct": "LED001",
+   "cust": "The Ledbury",
+   "place": "",
+   "stitches": 0,
+   "at": "2026-12-21T09:27:37.919Z"
   }
  ],
- "savedAt": "2026-12-18T15:42:39.048Z",
+ "savedAt": "2026-12-21T09:27:37.919Z",
  "users": [
   {
    "key": "emb",
@@ -686,11 +696,11 @@
    ]
   }
  ],
- "ver": "0.11",
+ "ver": "0.11.1",
  "manual": [],
  "tcodes": [],
  "logoSeq": {
   "TIB": 5,
-  "OH": 2
+  "OH": 3
  }
 }

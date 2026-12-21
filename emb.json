@@ -628,11 +628,15 @@
    "logoId": "OH-L0004, OH-L0005",
    "parts": {
     "OHCJSMDEVON4001": {
-     "embHold": {
-      "at": "2026-12-21T09:37:46.543Z",
-      "by": "Admin",
-      "reason": "test"
-     }
+     "holdLog": [
+      {
+       "at": "2026-12-21T09:37:46.543Z",
+       "by": "Admin",
+       "reason": "test",
+       "releasedAt": "2026-12-21T09:37:53.468Z",
+       "releasedBy": "Admin"
+      }
+     ]
     }
    }
   }
@@ -758,7 +762,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-21T09:37:46.543Z",
+ "savedAt": "2026-12-21T09:37:53.468Z",
  "users": [
   {
    "key": "emb",

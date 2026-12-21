@@ -554,6 +554,34 @@
     }
    },
    "printedAt": "2026-12-18T15:42:39.048Z"
+  },
+  "OLIVER HARVEY|118748|EMB": {
+   "colours": "",
+   "notes": "",
+   "co": "OLIVER HARVEY",
+   "so": "118748",
+   "kind": "EMB",
+   "cust": "The Ledbury",
+   "actionedAt": "2026-12-21T09:30:15.835Z",
+   "actionedBy": "Admin",
+   "promisedAt": "2026-12-23",
+   "logos": [
+    {
+     "name": "The Ledbury logo",
+     "place": "Centre bib",
+     "logoId": "OH-L0003",
+     "parts": [
+      "OHAPP054401C"
+     ],
+     "places": {
+      "OHAPP054401C": "Centre bib"
+     },
+     "stitches": 0
+    }
+   ],
+   "logo": "The Ledbury logo",
+   "place": "Centre bib",
+   "logoId": "OH-L0003"
   }
  },
  "logos": [
@@ -651,7 +679,7 @@
    "imgAt": "2026-12-21T09:27:41.735Z"
   }
  ],
- "savedAt": "2026-12-21T09:27:41.735Z",
+ "savedAt": "2026-12-21T09:30:15.835Z",
  "users": [
   {
    "key": "emb",

@@ -582,6 +582,50 @@
    "logo": "The Ledbury logo",
    "place": "Centre bib",
    "logoId": "OH-L0003"
+  },
+  "OLIVER HARVEY|118749|EMB": {
+   "colours": "",
+   "notes": "",
+   "co": "OLIVER HARVEY",
+   "so": "118749",
+   "kind": "EMB",
+   "cust": "Mapp Developments Ltd T/A The Peacock at Barlow",
+   "actionedAt": "2026-12-21T09:34:25.062Z",
+   "actionedBy": "Admin",
+   "promisedAt": "2026-12-23",
+   "logos": [
+    {
+     "name": "Mapp Developments Ltd T/A The Peacock at Barlow logo",
+     "place": "Left chest",
+     "logoId": "OH-L0004",
+     "parts": [
+      "OHCJSMDEVON4001",
+      "OHCJSMDEVON4401"
+     ],
+     "places": {
+      "OHCJSMDEVON4001": "Left chest",
+      "OHCJSMDEVON4401": "Left chest"
+     },
+     "stitches": 0
+    },
+    {
+     "name": "Mapp Developments Ltd T/A The Peacock at Barlow logo 2",
+     "place": "Left chest",
+     "logoId": "OH-L0005",
+     "parts": [
+      "OHCJSMDEVON4001",
+      "OHCJSMDEVON4401"
+     ],
+     "places": {
+      "OHCJSMDEVON4001": "Left chest",
+      "OHCJSMDEVON4401": "Left chest"
+     },
+     "stitches": 0
+    }
+   ],
+   "logo": "Mapp Developments Ltd T/A The Peacock at Barlow logo + Mapp Developments Ltd T/A The Peacock at Barlow logo 2",
+   "place": "Left chest",
+   "logoId": "OH-L0004, OH-L0005"
   }
  },
  "logos": [
@@ -703,7 +747,7 @@
    "imgAt": "2026-12-21T09:33:25.767Z"
   }
  ],
- "savedAt": "2026-12-21T09:33:25.767Z",
+ "savedAt": "2026-12-21T09:34:25.062Z",
  "users": [
   {
    "key": "emb",

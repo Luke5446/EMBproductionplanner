@@ -621,7 +621,16 @@
      "machineAt": "2026-12-21T09:44:06.132Z"
     }
    },
-   "printedAt": "2026-12-18T15:42:39.048Z"
+   "printedAt": "2026-12-18T15:42:39.048Z",
+   "picks": {
+    "OH-SO-32832056": {
+     "qty": 2,
+     "at": "2026-12-21T13:54:17.356Z",
+     "by": "Admin",
+     "code": "TS04241LL03",
+     "cust": "Aramark Ltd"
+    }
+   }
   },
   "OLIVER HARVEY|118748|EMB": {
    "colours": "",
@@ -977,7 +986,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-21T12:58:39.024Z",
+ "savedAt": "2026-12-21T13:54:17.356Z",
  "users": [
   {
    "key": "emb",

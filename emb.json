@@ -625,7 +625,16 @@
    ],
    "logo": "Mapp Developments Ltd T/A The Peacock at Barlow logo + Mapp Developments Ltd T/A The Peacock at Barlow logo 2",
    "place": "Left chest",
-   "logoId": "OH-L0004, OH-L0005"
+   "logoId": "OH-L0004, OH-L0005",
+   "parts": {
+    "OHCJSMDEVON4001": {
+     "embHold": {
+      "at": "2026-12-21T09:37:46.543Z",
+      "by": "Admin",
+      "reason": "test"
+     }
+    }
+   }
   }
  },
  "logos": [
@@ -749,7 +758,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-21T09:37:21.832Z",
+ "savedAt": "2026-12-21T09:37:46.543Z",
  "users": [
   {
    "key": "emb",

@@ -834,7 +834,7 @@
      "places": {
       "OHCJSMSTRATFORD4601": "Left chest"
      },
-     "stitches": 0
+     "stitches": 2000
     }
    ],
    "logo": "Bucks",
@@ -869,10 +869,11 @@
    "acct": "STOST001",
    "cust": "Stonegate Pub Co Ltd",
    "place": "",
-   "stitches": 0,
+   "stitches": 2000,
    "at": "2026-12-18T15:01:41.072Z",
    "img": "logos/TIB-L0002.png",
-   "imgAt": "2026-12-18T15:01:47.009Z"
+   "imgAt": "2026-12-18T15:01:47.009Z",
+   "stitchesAt": "2026-12-21T12:52:34.672Z"
   },
   {
    "id": "TIB-L0003",
@@ -972,7 +973,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-21T12:50:05.717Z",
+ "savedAt": "2026-12-21T12:52:34.672Z",
  "users": [
   {
    "key": "emb",

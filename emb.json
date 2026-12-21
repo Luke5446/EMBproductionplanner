@@ -786,6 +786,33 @@
      "cust": "Mapp Developments Ltd T/A The Peacock at Barlow"
     }
    }
+  },
+  "OLIVER HARVEY|118817|EMB": {
+   "notes": "",
+   "co": "OLIVER HARVEY",
+   "so": "118817",
+   "kind": "EMB",
+   "cust": "Fanhams Hall Hotel Ltd",
+   "actionedAt": "2026-12-21T12:29:46.072Z",
+   "actionedBy": "Admin",
+   "promisedAt": "2027-01-08",
+   "logos": [
+    {
+     "name": "Ego Restaurants logo",
+     "place": "Left chest",
+     "logoId": "TIB-L0001",
+     "parts": [
+      "OHCJMCHESHIRE5401"
+     ],
+     "places": {
+      "OHCJMCHESHIRE5401": "Left chest"
+     },
+     "stitches": 0
+    }
+   ],
+   "logo": "Ego Restaurants logo",
+   "place": "Left chest",
+   "logoId": "TIB-L0001"
   }
  },
  "logos": [
@@ -909,7 +936,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-21T09:44:31.258Z",
+ "savedAt": "2026-12-21T12:29:46.072Z",
  "users": [
   {
    "key": "emb",
@@ -956,7 +983,7 @@
    ]
   }
  ],
- "ver": "0.11.1",
+ "ver": "0.12",
  "manual": [],
  "tcodes": [],
  "logoSeq": {

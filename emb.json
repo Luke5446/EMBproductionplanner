@@ -109,7 +109,24 @@
    "machines": {
     "3": 328
    },
-   "machineAt": "2026-12-18T10:42:33.947Z"
+   "machineAt": "2026-12-18T10:42:33.947Z",
+   "parts": {
+    "HTBC64503/03": {
+     "planDay": "2026-12-21",
+     "planAt": "2026-12-21T09:44:06.132Z",
+     "planBy": "auto"
+    },
+    "APPR15403": {
+     "planDay": "2026-12-21",
+     "planAt": "2026-12-21T09:44:06.132Z",
+     "planBy": "auto"
+    },
+    "TSUC127LL03": {
+     "planDay": "2026-12-21",
+     "planAt": "2026-12-21T09:44:06.132Z",
+     "planBy": "auto"
+    }
+   }
   },
   "wo|WO-1940": {
    "co": "TIBARD",
@@ -364,6 +381,15 @@
       "by": "Admin",
       "reason": "TEST"
      }
+    },
+    "TSSS258LL489": {
+     "planDay": "2026-12-21",
+     "planAt": "2026-12-21T09:44:06.132Z",
+     "planBy": "auto",
+     "machines": {
+      "4": 2
+     },
+     "machineAt": "2026-12-21T09:44:06.132Z"
     }
    }
   },
@@ -408,7 +434,10 @@
    "machines": {
     "4": 100
    },
-   "machineAt": "2026-12-18T15:21:22.283Z"
+   "machineAt": "2026-12-18T15:21:22.283Z",
+   "planDay": "2026-12-21",
+   "planAt": "2026-12-21T09:44:06.132Z",
+   "planBy": "auto"
   },
   "OLIVER HARVEY|118434|EMB": {
    "co": "OLIVER HARVEY",
@@ -550,7 +579,46 @@
      "machines": {
       "1": 1
      },
-     "machineAt": "2026-12-18T15:42:04.895Z"
+     "machineAt": "2026-12-18T15:42:04.895Z",
+     "planDay": "2026-12-21",
+     "planAt": "2026-12-21T09:44:06.132Z",
+     "planBy": "auto"
+    },
+    "TS04241LL03": {
+     "planDay": "2026-12-21",
+     "planAt": "2026-12-21T09:44:06.132Z",
+     "planBy": "auto",
+     "machines": {
+      "2": 2
+     },
+     "machineAt": "2026-12-21T09:44:06.132Z"
+    },
+    "OHCJSUFFOLK4601": {
+     "planDay": "2026-12-21",
+     "planAt": "2026-12-21T09:44:06.132Z",
+     "planBy": "auto",
+     "machines": {
+      "1": 1
+     },
+     "machineAt": "2026-12-21T09:44:06.132Z"
+    },
+    "BWR238XMM03/14": {
+     "planDay": "2026-12-21",
+     "planAt": "2026-12-21T09:44:06.132Z",
+     "planBy": "auto",
+     "machines": {
+      "2": 1
+     },
+     "machineAt": "2026-12-21T09:44:06.132Z"
+    },
+    "BWR238XXL03/14": {
+     "planDay": "2026-12-21",
+     "planAt": "2026-12-21T09:44:06.132Z",
+     "planBy": "auto",
+     "machines": {
+      "2": 1
+     },
+     "machineAt": "2026-12-21T09:44:06.132Z"
     }
    },
    "printedAt": "2026-12-18T15:42:39.048Z"
@@ -640,7 +708,10 @@
      "machines": {
       "2": 3
      },
-     "machineAt": "2026-12-21T09:38:23.638Z"
+     "machineAt": "2026-12-21T09:38:23.638Z",
+     "planDay": "2026-12-21",
+     "planAt": "2026-12-21T09:44:06.132Z",
+     "planBy": "auto"
     },
     "OHCJSMDEVON4401": {
      "machines": {
@@ -665,6 +736,24 @@
      ],
      "doneAt": "2026-12-21T09:42:20.442Z",
      "doneBy": "Admin"
+    },
+    "OHSHARPIE03": {
+     "planDay": "2026-12-21",
+     "planAt": "2026-12-21T09:44:06.132Z",
+     "planBy": "auto",
+     "machines": {
+      "1": 1
+     },
+     "machineAt": "2026-12-21T09:44:06.132Z"
+    },
+    "OHAIRFRESHENER31": {
+     "planDay": "2026-12-21",
+     "planAt": "2026-12-21T09:44:06.132Z",
+     "planBy": "auto",
+     "machines": {
+      "1": 1
+     },
+     "machineAt": "2026-12-21T09:44:06.132Z"
     }
    },
    "picks": {
@@ -820,7 +909,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-21T09:42:20.442Z",
+ "savedAt": "2026-12-21T09:44:06.132Z",
  "users": [
   {
    "key": "emb",

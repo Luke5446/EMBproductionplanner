@@ -1089,7 +1089,9 @@
       }
      ],
      "doneAt": "2026-12-22T16:37:15.659Z",
-     "doneBy": "Admin"
+     "doneBy": "Admin",
+     "photo": "approvals/OH-119061-S1-photo.jpg",
+     "photoAt": "2026-12-22T16:37:38.408Z"
     }
    ],
    "actionedAt": "2026-12-22T16:35:38.458Z",
@@ -1235,7 +1237,7 @@
    "approvedSO": "118951"
   }
  ],
- "savedAt": "2026-12-22T16:37:15.659Z",
+ "savedAt": "2026-12-22T16:37:38.408Z",
  "users": [
   {
    "key": "emb",

@@ -729,7 +729,17 @@
      "machineAt": "2026-12-21T09:38:23.638Z",
      "planDay": "2026-12-21",
      "planAt": "2026-12-21T09:44:06.132Z",
-     "planBy": "auto"
+     "planBy": "auto",
+     "doneQty": 2,
+     "waste": 0,
+     "doneLog": [
+      {
+       "at": "2026-12-22T09:48:20.123Z",
+       "by": "Admin",
+       "qty": 2,
+       "waste": 0
+      }
+     ]
     },
     "OHCJSMDEVON4401": {
      "machines": {
@@ -995,7 +1005,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-21T13:54:21.363Z",
+ "savedAt": "2026-12-22T09:48:20.124Z",
  "users": [
   {
    "key": "emb",
@@ -1042,7 +1052,7 @@
    ]
   }
  ],
- "ver": "0.13",
+ "ver": "0.13.1",
  "manual": [],
  "tcodes": [],
  "logoSeq": {

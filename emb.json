@@ -1035,12 +1035,29 @@
      "formBy": "Admin",
      "signed": "approvals/OH-118951-S1-signed.pdf",
      "signedAt": "2026-12-22T16:17:59.215Z",
-     "signedBy": "Admin"
+     "signedBy": "Admin",
+     "approvedAt": "2026-12-22T16:18:23.377Z",
+     "approvedBy": "Admin"
     }
    ],
    "actionedAt": "2026-12-22T16:14:53.154Z",
    "actionedBy": "Admin",
-   "promisedAt": "2027-01-08"
+   "promisedAt": "2027-01-08",
+   "logos": [
+    {
+     "name": "Rockfish Dartmouth logo",
+     "place": "",
+     "logoId": "OH-L0006",
+     "parts": [
+      "OHCJSCUMBRIA4201"
+     ],
+     "places": {},
+     "stitches": 5000
+    }
+   ],
+   "logo": "Rockfish Dartmouth logo",
+   "place": "",
+   "logoId": "OH-L0006"
   }
  },
  "logos": [
@@ -1163,9 +1180,25 @@
    "img": "logos/OH-L0005.png",
    "imgAt": "2026-12-21T09:33:25.767Z",
    "stitchesAt": "2026-12-21T09:37:21.832Z"
+  },
+  {
+   "id": "OH-L0006",
+   "co": "OLIVER HARVEY",
+   "name": "Rockfish Dartmouth logo",
+   "acct": "ROCD001",
+   "cust": "Rockfish Dartmouth",
+   "place": "",
+   "stitches": 5000,
+   "at": "2026-12-22T16:18:23.377Z",
+   "img": "approvals/OH-118951-S1-artwork.png",
+   "imgAt": "2026-12-22T16:18:23.377Z",
+   "stitchesAt": "2026-12-22T16:18:23.377Z",
+   "approvedAt": "2026-12-22T16:18:23.377Z",
+   "approvedForm": "approvals/OH-118951-S1-signed.pdf",
+   "approvedSO": "118951"
   }
  ],
- "savedAt": "2026-12-22T16:17:59.215Z",
+ "savedAt": "2026-12-22T16:18:23.377Z",
  "users": [
   {
    "key": "emb",
@@ -1217,6 +1250,6 @@
  "tcodes": [],
  "logoSeq": {
   "TIB": 5,
-  "OH": 5
+  "OH": 6
  }
 }

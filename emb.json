@@ -928,7 +928,11 @@
      "art": "approvals/OH-118940-S1-artwork.png",
      "sentAt": "2026-12-22T15:40:08.877Z",
      "sentBy": "Admin",
-     "stitches": 2000
+     "stitches": 2000,
+     "machines": {
+      "5": 1
+     },
+     "machineAt": "2026-12-22T15:43:55.792Z"
     }
    ],
    "actionedAt": "2026-12-22T15:40:08.877Z",
@@ -1058,7 +1062,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-22T15:40:47.813Z",
+ "savedAt": "2026-12-22T15:43:55.792Z",
  "users": [
   {
    "key": "emb",

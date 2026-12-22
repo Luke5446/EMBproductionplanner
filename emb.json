@@ -996,6 +996,25 @@
    "actionedAt": "2026-12-22T15:40:08.877Z",
    "actionedBy": "Admin",
    "promisedAt": "2027-01-12"
+  },
+  "OLIVER HARVEY|118951|EMB": {
+   "co": "OLIVER HARVEY",
+   "so": "118951",
+   "kind": "EMB",
+   "cust": "Rockfish Dartmouth",
+   "samples": [
+    {
+     "id": 1,
+     "ref": "OH-118951-S1",
+     "note": "Navy 110mm",
+     "art": "approvals/OH-118951-S1-artwork.png",
+     "sentAt": "2026-12-22T16:14:53.154Z",
+     "sentBy": "Admin"
+    }
+   ],
+   "actionedAt": "2026-12-22T16:14:53.154Z",
+   "actionedBy": "Admin",
+   "promisedAt": "2027-01-08"
   }
  },
  "logos": [
@@ -1120,7 +1139,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-22T15:53:50.049Z",
+ "savedAt": "2026-12-22T16:14:53.154Z",
  "users": [
   {
    "key": "emb",

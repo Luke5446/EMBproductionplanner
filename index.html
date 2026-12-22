@@ -29,6 +29,13 @@ th{background:#f7f9fc;text-align:left;padding:8px 10px;font-size:11px;text-trans
 td{padding:8px 10px;border-bottom:1px solid #eef1f6;vertical-align:top}
 tr.job{cursor:pointer}tr.job:hover{background:#f6f8fc}tr.open{background:#eef3fb}tr.job.rhold{background:#fdecea}tr.job.rhold:hover,tr.job.rhold.open{background:#fadbd7}tr.job.rchg{background:#fdecea}tr.job.rchg:hover,tr.job.rchg.open{background:#fadbd7}tr.job.rpart{background:#fff1dc}tr.job.rpart:hover,tr.job.rpart.open{background:#ffe6c2}
 td.num,th.num{text-align:right}
+/* v0.14 new logo approval: Orders rows orange while a sample waits on the customer, yellow once it needs chasing; Actioned rows light yellow */
+tr.job.rsamp{background:#ffe3c2}tr.job.rsamp:hover,tr.job.rsamp.open{background:#ffd3a3}
+tr.job.rchase{background:#fff3a8}tr.job.rchase:hover,tr.job.rchase.open{background:#ffe97a}
+tr.job.rsampa{background:#fffbdc}tr.job.rsampa:hover,tr.job.rsampa.open{background:#fff5b8}
+.p-samp{background:#ffe3c2;color:#7a3e00}.p-chase{background:#fff3a8;color:#6b5300}.p-appr{background:#d9efe0;color:#155d31}.p-late{background:#fde2df;color:#8a1f16}
+.sbox{margin-top:10px;border:1px solid #f1dfa8;border-radius:8px;padding:10px 12px;background:#fffdf5}.sbox .srow{border-top:1px dashed var(--line);padding:8px 0;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-top:6px}
+.sthumb{max-height:90px;max-width:170px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:2px;display:block}.sbox .steps{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .code{font-family:Consolas,monospace;font-weight:600;color:var(--navy)}
 .desc{color:var(--mut);font-size:12px}
 .pill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:600;white-space:nowrap}
@@ -118,7 +125,7 @@ td.num,th.num{text-align:right}
 /* v0.8 (17 Dec 2026): Plan tab - machines by working day, drag jobs onto a machine/day, capacity per machine per day,
    auto-plan by due date; Logo library - every logo gets an ID (TIB-L0001 / OH-L0001) for the customer portals, image
    stored in logos/<id>.png in this repo, shown on the job, Excel WO and print; #so=<SO> link opens the order's job. */
-const VER='0.13.1';   // v0.13.1 (21 Dec 2026): a Sage free-text line saying ALL / every / each garment has the logo (SO 874534 'ALL TO HAVE MTC LOGO WORKWEAR') puts every garment line on the EMB job, not just the line above it   // v0.13 (21 Dec 2026): Actioned tab drill-down is view only (Undo only; edits on the Orders tab); Undo actioned refused while any garment is picked (unpick first); red 'pulled back' flag on the EMB queue + Orders when an order already on a machine is un-actioned (EMB room presses OK); promise date changed on a planned job tinted red with a banner listing machine + planned day (re-print the WO, re-plan)   // v0.12 (21 Dec 2026): job form - thread colours box removed (notes only), EMB WO buttons only in the EMB queue (Excel + PDF/print), garment table hidden once a logo is on the order (Show garment detail link); free-gift codes ignored (Settings > Codes to ignore, default OHAIRFRESHENER31 + OHSHARPIE03); EMB queue drill-down is view only (no logo/placement edits); Back to queue button under Hold takes a job off its machine and plan   // v0.11.1: rows tinted red when on hold, orange when part done   // v0.11: Done needs the job picked first (no bypass); On hold / Release on a machine with a reason (held jobs are skipped by auto-plan); Done takes a quantity + waste, a part-done job stays on the machine for the rest   // v0.10.4:    // v0.10.4: works order upload removed (logos only); Move to Actioned saves the form and needs a logo (no bypass); 'same placement on all' beside the all-products tick   // v0.10.3: logos on the order: Add logo (upload + name, library ID), tick products per logo, placement per product from the garment-type list (Settings) or Other   // v0.10.2: logos per product on the job form (untick 'same logos on every product'); stitch boxes per product's logos in the EMB queue; 'whole order' machine select removed   // v0.10.1: a job needs a logo OR a works order file (not a file per garment) before Move to Actioned stops asking   // v0.10: several logos per job with a stitch count each (jobs[key].logos[]); EMB queue / Plan / Done work per product of an order (marks under jobs[key].parts[base]), 'whole order' on one machine; sales press Actioned (nothing actioned automatically)   // v0.9.3: Undo on pick history rows   // v0.9.2: Actioned tab shows today's actioned jobs; earlier ones in a dated, searchable history below   // v0.9.1: pick list shows jobs already on a machine (bug: they fell between the lists); machine tiles redesigned; pick history with date + search   // v0.9: EMB queue lists only jobs not yet on a machine; a machine tile opens that machine's list, where Done lives; Actioned tab shows the machine; pick list keeps jobs already on a machine until picked   // v0.8.2: Orders tab sorts by Ordered / Promised / Due on a header click; wider layout that follows the browser zoom   // v0.8.1: Orders tab shows the Sage order date and promised date as their own columns
+const VER='0.14';   // v0.14 (22 Dec 2026): new logo approval - Orders tab 'New logo approval' opens a sample comment box (+ artwork upload); 'Send logo to EMB' actions the order, holds its garments off the pick list / EMB queue and puts a Sample row straight in the EMB queue (no pick); the EMB room prints a sample WO, types stitches, picks a machine and marks it Done = 'sample complete' on the Actioned tab; sales upload the sample photo, make the approval form (Tibard / OH logo, terms; copy kept in approvals/), upload the signed form (required) and mark approved; Resample starts again; the EMB lead time runs from the approval date; Orders rows orange while a sample waits, yellow after 7 days (Settings) = chase; Actioned rows light yellow   // v0.13.1 (21 Dec 2026): a Sage free-text line saying ALL / every / each garment has the logo (SO 874534 'ALL TO HAVE MTC LOGO WORKWEAR') puts every garment line on the EMB job, not just the line above it   // v0.13 (21 Dec 2026): Actioned tab drill-down is view only (Undo only; edits on the Orders tab); Undo actioned refused while any garment is picked (unpick first); red 'pulled back' flag on the EMB queue + Orders when an order already on a machine is un-actioned (EMB room presses OK); promise date changed on a planned job tinted red with a banner listing machine + planned day (re-print the WO, re-plan)   // v0.12 (21 Dec 2026): job form - thread colours box removed (notes only), EMB WO buttons only in the EMB queue (Excel + PDF/print), garment table hidden once a logo is on the order (Show garment detail link); free-gift codes ignored (Settings > Codes to ignore, default OHAIRFRESHENER31 + OHSHARPIE03); EMB queue drill-down is view only (no logo/placement edits); Back to queue button under Hold takes a job off its machine and plan   // v0.11.1: rows tinted red when on hold, orange when part done   // v0.11: Done needs the job picked first (no bypass); On hold / Release on a machine with a reason (held jobs are skipped by auto-plan); Done takes a quantity + waste, a part-done job stays on the machine for the rest   // v0.10.4:    // v0.10.4: works order upload removed (logos only); Move to Actioned saves the form and needs a logo (no bypass); 'same placement on all' beside the all-products tick   // v0.10.3: logos on the order: Add logo (upload + name, library ID), tick products per logo, placement per product from the garment-type list (Settings) or Other   // v0.10.2: logos per product on the job form (untick 'same logos on every product'); stitch boxes per product's logos in the EMB queue; 'whole order' machine select removed   // v0.10.1: a job needs a logo OR a works order file (not a file per garment) before Move to Actioned stops asking   // v0.10: several logos per job with a stitch count each (jobs[key].logos[]); EMB queue / Plan / Done work per product of an order (marks under jobs[key].parts[base]), 'whole order' on one machine; sales press Actioned (nothing actioned automatically)   // v0.9.3: Undo on pick history rows   // v0.9.2: Actioned tab shows today's actioned jobs; earlier ones in a dated, searchable history below   // v0.9.1: pick list shows jobs already on a machine (bug: they fell between the lists); machine tiles redesigned; pick history with date + search   // v0.9: EMB queue lists only jobs not yet on a machine; a machine tile opens that machine's list, where Done lives; Actioned tab shows the machine; pick list keeps jobs already on a machine until picked   // v0.8.2: Orders tab sorts by Ordered / Promised / Due on a header click; wider layout that follows the browser zoom   // v0.8.1: Orders tab shows the Sage order date and promised date as their own columns
 const SOP_URL='https://luke5446.github.io/SOPtracker/data.json';
 const PP_URL='https://luke5446.github.io/Tibard-Productionplan/data.json';
 const PP_HTML='https://luke5446.github.io/Tibard-Productionplan/index.html';
@@ -127,6 +134,7 @@ const WH_URL='https://luke5446.github.io/Tibard-Cutlog/warehouse.json';
 const BIN_URL='https://luke5446.github.io/Binfinder/stock.csv';
 const OWN_REPO='Luke5446/EMBproductionplanner', OWN_FILE='emb.json';
 const OWN_API='https://api.github.com/repos/'+OWN_REPO+'/contents/', OWN_PAGES='https://luke5446.github.io/EMBproductionplanner/';
+const BRAND_IMG={'TIBARD':'brand/tibard-logo.png','OLIVER HARVEY':'brand/oh-logo.png'},COMPANY={'TIBARD':'Tibard Ltd','OLIVER HARVEY':'Oliver Harvey Ltd'};   // v0.14: approval form header
 const LS_TOKEN='emb_token', LS_TAB='emb_tab', LS_SET='emb_settings', LS_USER='emb_user';
 const DEFAULT_USERS=[{"key":"emb","name":"EMB manager","role":"EMB room","pinHash":"0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c","edits":["emb","logos","settings"]},{"key":"sales","name":"Sales office","role":"Sales office","pinHash":"edee29f882543b956620b26d0ee0e7e950399b1c4222f5de05e06425b4c995e9","edits":["orders"]},{"key":"warehouse","name":"Warehouse","role":"Warehouse","pinHash":"318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69","edits":["pick"]},{"key":"admin","name":"Admin","role":"Admin","pinHash":"9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0","edits":["orders","pick","emb","logos","settings","users"]}];
 let USER=lsGet(LS_USER,null);   // the signed-in user on this PC: {key,name,edits}
@@ -134,7 +142,7 @@ let USER=lsGet(LS_USER,null);   // the signed-in user on this PC: {key,name,edit
 let LINK_SO='';(function(){const m=/[#&?]so=([^&]+)/.exec(location.hash||location.search||'');if(m)LINK_SO=decodeURIComponent(m[1]).trim()})();   // v0.8: ...#so=875819 from the Order tracker opens that order's job
 (function(){const m=/[#&]token=([^&]+)/.exec(location.hash||'');if(m){try{localStorage.setItem(LS_TOKEN,decodeURIComponent(m[1]))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
 const MACHINES=[{id:'1',name:'Machine 1',heads:6},{id:'2',name:'Machine 2',heads:6},{id:'3',name:'Machine 3',heads:6},{id:'4',name:'Machine 4',heads:6},{id:'5',name:'Machine 5 (single head)',heads:1},{id:'DTF2',name:'DTF twin press',heads:2},{id:'DTF1',name:'DTF single press',heads:1}];
-const DEF_SET={spm:900,setup:10,leadTib:10,leadOH:7,woLoc:'HOME',woCat:'Manual Reduction',hoursDay:7.5,planDays:10,closeFrom:'2026-12-24',closeTo:'2027-01-03'};   // closeFrom-closeTo: shutdown, not working days (same as the Order tracker)   // v0.8: hoursDay = machine hours per working day, planDays = working days shown on the Plan tab
+const DEF_SET={spm:900,setup:10,leadTib:10,leadOH:7,woLoc:'HOME',woCat:'Manual Reduction',hoursDay:7.5,planDays:10,closeFrom:'2026-12-24',closeTo:'2027-01-03',sampleChase:7};   // v0.14 sampleChase: days after a logo sample is finished before an unapproved sample is flagged to chase   // closeFrom-closeTo: shutdown, not working days (same as the Order tracker)   // v0.8: hoursDay = machine hours per working day, planDays = working days shown on the Plan tab
 let SET=Object.assign({},DEF_SET,lsGet(LS_SET,{}));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -417,7 +425,7 @@ function build(){
       markers:[],sageTxt:[],own:OWN.jobs[key]||{},manual:m,style:null};
     JOBS.push(j);
   });
-  JOBS.forEach(status);UNITS=JOBS.flatMap(j=>j.units);
+  JOBS.forEach(status);UNITS=JOBS.flatMap(j=>j.units.concat(j.sampleUnits||[]));
   JOBS.sort((a,b)=>(a.due-b.due)||a.doc.localeCompare(b.doc));
 }
 const logoMem=name=>OWN.logos.find(l=>l.name&&name&&l.name.toLowerCase()===name.toLowerCase());
@@ -462,6 +470,7 @@ function status(j){
     // v0.10.1 (Luke's rule): a job is ready for the EMB room once it has a logo typed OR a works order file; neither = still needs action
     j.missing=j.logos.length?[]:['logo'];   // v0.10.4 (Luke): a job needs a logo on it; works order files are no longer uploaded
   }else{j.actioned=true;j.missing=[];if(j.src==='planner')j.notes=j.notes||'Works order in the Production Plan'}
+  sampleStatus(j);   // v0.14: new logo approval samples; sets j.released (actioned and not held for an approval)
   transferStatus(j);
   if(j.src==='sage'&&j.trNeed)j.missing.push(j.trNeed);
   // stock: every garment on the shelf = ready; what is not on the shelf is in production (works order) or waiting on a PO / container / nothing
@@ -472,6 +481,7 @@ function status(j){
   j.parts=[];const pm=new Map();j.lines.forEach(l=>{const b=l.base||l.code;if(!pm.has(b)){pm.set(b,{base:b,lines:[]});j.parts.push(pm.get(b))}pm.get(b).lines.push(l)});
   if(!j.parts.length)j.parts.push({base:'',lines:[]});
   j.units=j.parts.map(p=>makeUnit(j,p));
+  j.sampleUnits=j.sampList.filter(s=>s.sentAt&&!s.rejectedAt&&!s.approvedAt).map(s=>makeSampleUnit(j,s));   // v0.14: a live sample is a row of its own in the EMB queue
   j.machines={};j.units.forEach(u=>Object.keys(u.machines).forEach(id=>j.machines[id]=(j.machines[id]||0)+u.machines[id]));
   j.machine=Object.keys(j.machines)[0]||'';j.machineList=machNames(j.machines);
   j.doneAt=j.units.every(u=>u.doneAt)?j.units.map(u=>u.doneAt).sort().slice(-1)[0]:'';j.doneBy=j.doneAt?(j.units.find(u=>u.doneAt===j.doneAt)||{}).doneBy||'':'';
@@ -537,7 +547,8 @@ const unitOf=k=>UNITS.find(u=>u.key===k)||JOBS.find(j=>j.key===k)||null;
 const jobOf=k=>{const u=unitOf(k);return u?(u.job||u):null};
 const jobRec=(d,j)=>d.jobs[j.key]||(d.jobs[j.key]={co:j.co,so:j.doc,kind:j.kind,cust:j.cust});
 // where a unit's machine / plan / done marks are kept: on the job itself when it has one product, else under jobs[key].parts[base]
-function partRec(e,u){if(!u.multi){delete e.parts;return e}e.parts=e.parts||{};return e.parts[u.part]||(e.parts[u.part]={})}
+function partRec(e,u){if(u.sample)return sampRec(e,u.sample.id);   // v0.14: a sample's marks live on its row in jobs[key].samples[]
+  if(!u.multi){delete e.parts;return e}e.parts=e.parts||{};return e.parts[u.part]||(e.parts[u.part]={})}
 /* ── transfer stock: how a Transfer job's ID/TX stock leaves Sage ──────────
    trMode  so       the transfer codes are lines on the SO (with or without a price): Sage reduces them at despatch
            writeoff the codes are not on the SO (bought-in stock items, or sales forgot): the warehouse writes them off at book-in
@@ -568,7 +579,7 @@ const waitText=l=>(l.wait||[]).map(x=>x.t==='wo'?`WO ${esc(x.ref)}${x.due?' due 
 const TABS=[['orders','Orders'],['actioned','Actioned'],['stock','Stock EMB'],['pick','Pick list'],['emb','EMB queue'],['plan','Plan'],['done','Done'],['transfers','Transfer stock'],['logos','Logos'],['settings','Settings']];
 function render(){
   const live=JOBS.filter(j=>j.status!=='done');
-  const counts={orders:live.filter(j=>j.src==='sage'&&!j.actioned).length,pick:live.filter(j=>j.status==='ready'&&j.actioned).length,emb:UNITS.filter(u=>u.status!=='done'&&u.actioned&&(u.promiseChanged||(!u.machine&&u.pickState==='all'))).length,transfers:trToWriteOff().length+JOBS.filter(j=>j.trNeed).length};
+  const counts={orders:live.filter(j=>j.src==='sage'&&(!j.actioned||j.sampNeedsSales)).length,pick:live.filter(j=>j.status==='ready'&&j.released).length,emb:UNITS.filter(u=>u.status!=='done'&&u.released&&(u.promiseChanged||(!u.machine&&u.pickState==='all'))).length,transfers:trToWriteOff().length+JOBS.filter(j=>j.trNeed).length};
   document.getElementById('nav').innerHTML=TABS.map(([id,n])=>`<button class="${TAB===id?'on':''}" onclick="go('${id}')">${n}${counts[id]?`<span class="badge">${counts[id]}</span>`:''}</button>`).join('');
   const info=[];if(SOP.ok)info.push('Sage paste '+fdt(SOP.ts));if(OWN.source==='api')info.push('this PC can save');else if(canWrite()&&OWN.err)info.push('GitHub read failed: '+OWN.err);
   document.getElementById('hdrInfo').textContent=info.join(' · ');
@@ -591,7 +602,7 @@ function filterBar(extra){
 function applyFilter(list){const q=FILTER.q.trim().toLowerCase();return list.filter(j=>(!FILTER.co||j.co===FILTER.co)&&(!q||j.doc.includes(q)||(j.cust||'').toLowerCase().includes(q)||j.lines.some(l=>l.code.toLowerCase().includes(q))||(j.ref||'').toLowerCase().includes(q)))}
 function jobRow(j,cols,span,ro){   // v0.12: ro = view-only drill-down ('emb' = EMB queue, 'actioned' = Actioned tab)
   const open=OPEN===j.key;
-  return `<tr class="job ${open?'open':''} ${j.status==='hold'?'rhold':j.promiseChanged&&ro==='emb'?'rchg':j.status==='partdone'?'rpart':''}" onclick="toggle('${esc(j.key)}')">${cols(j)}</tr>${open?`<tr><td colspan="${span||9}" style="padding:0">${jobDetail(j,ro)}</td></tr>`:''}`;
+  return `<tr class="job ${open?'open':''} ${j.status==='hold'?'rhold':j.promiseChanged&&ro==='emb'?'rchg':j.status==='partdone'?'rpart':!ro&&j.sampleChase?'rchase':!ro&&j.sampleHold?'rsamp':ro==='actioned'&&j.sampleHold?'rsampa':''}" onclick="toggle('${esc(j.key)}')">${cols(j)}</tr>${open?`<tr><td colspan="${span||9}" style="padding:0">${j.sample?sampleDetail(j):jobDetail(j,ro)}</td></tr>`:''}`;   // v0.14: orange / yellow (chase) sample rows on Orders, light yellow on Actioned
 }
 function toggle(k){OPEN=OPEN===k?null:k;render()}
 const soCell=j=>`${coTag(j.co)}<span class="code">${esc(j.src==='sage'?j.doc:j.ref)}</span>${j.src==='planner'?' <span class="pill p-wo">WO</span>'+(j.doc?`<div class="muted">SO ${esc(j.doc)}</div>`:''):''}${j.hold?' <span class="pill p-grey">on hold</span>':''}`;
@@ -604,15 +615,15 @@ const machCellJob=j=>j.units.length>1?j.units.map(u=>`<div><span class="code">${
 function renderOrders(){
   const base=applyFilter(JOBS.filter(j=>j.status!=='done'&&j.src==='sage'&&(!FILTER.user||j.user===FILTER.user)));
   const users=[...new Set(JOBS.filter(j=>j.src==='sage').map(j=>j.user).filter(Boolean))].sort();const w=can('orders');
-  let show=FILTER.all?base:base.filter(j=>!j.actioned||j.trNeed);   // v0.7: an actioned transfer job with no transfer code comes back until sales say
+  let show=FILTER.all?base:base.filter(j=>!j.actioned||j.trNeed||j.sampShow);   // v0.14: an order with a logo sample stays here until approved and the logo is on it   // v0.7: an actioned transfer job with no transfer code comes back until sales say
   if(ORD_SORT.k){const g=j=>j[ORD_SORT.k]?j[ORD_SORT.k].getTime():(ORD_SORT.d>0?9e15:-9e15);show=show.slice().sort((a,b)=>(g(a)-g(b))*ORD_SORT.d||a.doc.localeCompare(b.doc))}   // v0.8.2: click a date header to sort
   const sth=(k,label)=>`<th class="sortable ${ORD_SORT.k===k?'on':''} ${ORD_SORT.k===k&&ORD_SORT.d<0?'desc':''}" onclick="ordSort('${k}')" title="Sort by ${label.toLowerCase()}">${label}</th>`;
   const extra=`<select onchange="FILTER.user=this.value;render()"><option value="">Every sales person</option>${users.map(u=>`<option ${FILTER.user===u?'selected':''}>${esc(u)}</option>`).join('')}</select>
    <label><input type="checkbox" class="chk" ${FILTER.all?'checked':''} onchange="FILTER.all=this.checked;render()"> show actioned too</label>`;
   return `<div class="card"><h2>Orders needing action <span class="r">${show.length} of ${base.length} jobs · sales office</span></h2>${filterBar(extra)}
   <table><thead><tr><th>Order</th><th>Customer · put on by</th><th>Job</th><th>Garments</th><th>Sage says</th><th>Missing</th>${sth('added','Ordered')}${sth('promised','Promised')}${sth('due','Due in EMB')}<th>Stock</th><th></th></tr></thead><tbody>
-  ${show.map(j=>jobRow(j,j=>`<td>${soCell(j)}</td><td>${esc(j.cust)}<div class="muted">${esc(j.ref)}</div><div class="muted">${esc(j.user)}</div></td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">${esc(x.name.length>28?x.name.slice(0,25)+'…':x.name)} ↗</a></div>`).join('')}</td><td class="garm">${linesCell(j)}</td><td>${j.sageTxt.map(t=>`<div class="sagetxt">${esc(t)}</div>`).join('')||`<span class="muted">${j.markers.map(m=>esc(m.desc)).join('; ')||'order ref only'}</span>`}</td><td>${j.pulledBack?'<span class="pill p-late" title="Un-actioned after the EMB room put it on a machine">pulled back</span> ':''}${j.actioned?'<span class="pill p-done">actioned</span>':j.missing.map(m=>`<span class="pill p-new">${m}</span>`).join(' ')}${j.shortPromise?`<div><span class="pill p-late" title="The Sage promise date is inside the EMB lead time: change it, or warn the EMB room">promise too soon</span></div>`:''}</td><td>${fdl(j.added)}</td><td><span class="${j.shortPromise?'late':''}">${fdl(j.promised)}</span></td><td><span class="${j.late?'late':''}">${fdl(j.due)}</span></td><td>${pill(j.status)}</td><td onclick="event.stopPropagation()">${w&&!j.actioned?`<button class="btn btn-green btn-sm" onclick="actionJob('${esc(j.key)}')" title="Send this job to the EMB room (it moves to the Actioned tab)">Move to Actioned</button>`:''}</td>`,11)).join('')||'<tr><td colspan="11" class="msg">Nothing needs action.</td></tr>'}</tbody></table>
-  <div class="status"><b>promise too soon</b> = the Sage promise date is before the EMB lead time (order date + ${SET.leadTib} working days Tibard, ${SET.leadOH} OH): move the promise date in Sage or warn the EMB room. Open a job, add its logos (upload the image or pick a saved one), tick the products each goes on with a placement, type thread colours and notes, then press <b>Move to Actioned</b>: it saves and sends the job to the EMB room. A job needs at least one logo; nothing is actioned automatically. Actioned jobs move to the Actioned tab, where Undo brings them back.</div></div>`;
+  ${show.map(j=>jobRow(j,j=>`<td>${soCell(j)}</td><td>${esc(j.cust)}<div class="muted">${esc(j.ref)}</div><div class="muted">${esc(j.user)}</div></td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">${esc(x.name.length>28?x.name.slice(0,25)+'…':x.name)} ↗</a></div>`).join('')}</td><td class="garm">${linesCell(j)}</td><td>${j.sageTxt.map(t=>`<div class="sagetxt">${esc(t)}</div>`).join('')||`<span class="muted">${j.markers.map(m=>esc(m.desc)).join('; ')||'order ref only'}</span>`}</td><td>${j.pulledBack?'<span class="pill p-late" title="Un-actioned after the EMB room put it on a machine">pulled back</span> ':''}${j.actioned?'<span class="pill p-done">actioned</span>':j.missing.map(m=>`<span class="pill p-new">${m}</span>`).join(' ')}${sampPill(j)}${j.shortPromise?`<div><span class="pill p-late" title="The Sage promise date is inside the EMB lead time: change it, or warn the EMB room">promise too soon</span></div>`:''}</td><td>${fdl(j.added)}</td><td><span class="${j.shortPromise?'late':''}">${fdl(j.promised)}</span></td><td>${j.dueAfterApproval?'<span class="muted" title="The EMB lead time starts on the day the customer approves the logo sample">after approval</span>':`<span class="${j.late?'late':''}">${fdl(j.due)}</span>`}</td><td>${pill(j.status)}</td><td onclick="event.stopPropagation()">${w&&!j.actioned?`<button class="btn btn-green btn-sm" onclick="actionJob('${esc(j.key)}')" title="Send this job to the EMB room (it moves to the Actioned tab)">Move to Actioned</button> `:''}${w&&!j.sampleHold?`<button class="btn btn-grey btn-sm" onclick="OPEN='${esc(j.key)}';SAMP_OPEN='${esc(j.key)}';render()" title="A new logo the customer must approve first: the EMB room runs a sample on scrap fabric, sales send it on the approval form; the EMB lead time starts once approved">New logo approval</button>`:''}</td>`,11)).join('')||'<tr><td colspan="11" class="msg">Nothing needs action.</td></tr>'}</tbody></table>
+  <div class="status"><b>promise too soon</b> = the Sage promise date is before the EMB lead time (order date + ${SET.leadTib} working days Tibard, ${SET.leadOH} OH): move the promise date in Sage or warn the EMB room. Open a job, add its logos (upload the image or pick a saved one), tick the products each goes on with a placement, type thread colours and notes, then press <b>Move to Actioned</b>: it saves and sends the job to the EMB room. A job needs at least one logo; nothing is actioned automatically. Actioned jobs move to the Actioned tab, where Undo brings them back. <b>New logo approval</b> (a logo the customer has not seen embroidered yet): type the sample comment, add the digitised logo and press Send logo to EMB. The order is actioned but held (orange row) while the EMB room runs the sample and the customer approves it on the approval form; the row turns yellow after ${SET.sampleChase||7} days without approval = chase the customer. The EMB lead time runs from the approval date.</div></div>`;
 }
 let ORD_SORT=lsGet('emb_ordsort',{k:'',d:1});
 function ordSort(k){ORD_SORT=ORD_SORT.k===k?(ORD_SORT.d>0?{k,d:-1}:{k:'',d:1}):{k,d:1};lsSet('emb_ordsort',ORD_SORT);render()}
@@ -620,14 +631,14 @@ let AH={q:'',from:'',to:'',open:false};
 function renderActioned(){
   const all=applyFilter(JOBS.filter(j=>j.src==='sage'&&j.actioned&&(!FILTER.user||j.user===FILTER.user))).sort((a,b)=>((b.own||{}).actionedAt||'').localeCompare((a.own||{}).actionedAt||''));
   const td=iso(today());const dayOf=j=>{const d=pd((j.own||{}).actionedAt);return d?iso(d):''};
-  const list=all.filter(j=>dayOf(j)===td);   // v0.9.2: the list is today's; everything earlier is in the history below
+  const list=all.filter(j=>dayOf(j)===td||j.sampleHold);   // v0.14: orders waiting on a logo sample / approval stay in the list (light yellow)   // v0.9.2: the list is today's; everything earlier is in the history below
   const users=[...new Set(JOBS.filter(j=>j.src==='sage').map(j=>j.user).filter(Boolean))].sort();
   const w=can('orders');
-  const row=j=>jobRow(j,j=>`<td>${soCell(j)}</td><td>${esc(j.cust)}<div class="muted">${esc(j.ref)}</div><div class="muted">${esc(j.user)}</div></td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}${j.place?`<div class="muted clip" title="${esc(j.place)}">${esc(j.place)}</div>`:''}</td><td>${linesCell(j)}</td><td>${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">${esc(x.name)} ↗</a></div>`).join('')||'<span class="muted">logo and placement typed</span>'}</td><td>${fdt(j.own.actionedAt)}${j.own.actionedBy?'<div class="muted">'+esc(j.own.actionedBy)+'</div>':''}</td><td>${pill(j.status)}</td><td>${machCellJob(j)}</td><td onclick="event.stopPropagation()">${w?`<button class="btn btn-grey btn-sm" onclick="unaction('${esc(j.key)}')" ${j.lines.some(l=>l.picked)?'disabled title="Garments are marked picked: the warehouse must unpick them (Pick list tab) before this can be undone"':''}>Undo</button>`:''}</td>`,9,'actioned');
+  const row=j=>jobRow(j,j=>`<td>${soCell(j)}</td><td>${esc(j.cust)}<div class="muted">${esc(j.ref)}</div><div class="muted">${esc(j.user)}</div></td><td>${kindPill(j.kind)}${logoCell(j)}${trCell(j)}${j.place?`<div class="muted clip" title="${esc(j.place)}">${esc(j.place)}</div>`:''}</td><td>${linesCell(j)}</td><td>${j.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">${esc(x.name)} ↗</a></div>`).join('')||'<span class="muted">logo and placement typed</span>'}</td><td>${fdt(j.own.actionedAt)}${j.own.actionedBy?'<div class="muted">'+esc(j.own.actionedBy)+'</div>':''}</td><td>${sampPill(j)}${pill(j.status)}</td><td>${machCellJob(j)}</td><td onclick="event.stopPropagation()">${w?`<button class="btn btn-grey btn-sm" onclick="unaction('${esc(j.key)}')" ${j.lines.some(l=>l.picked)?'disabled title="Garments are marked picked: the warehouse must unpick them (Pick list tab) before this can be undone"':''}>Undo</button>`:''}</td>`,9,'actioned');
   const head=`<thead><tr><th>Order</th><th>Customer · put on by</th><th>Job</th><th>Garments</th><th>Works order files</th><th>Actioned</th><th>Stock</th><th>Machine</th><th></th></tr></thead>`;
   // history: earlier live jobs, plus actioned jobs whose order has since left the Sage paste (despatched), from emb.json
   const q=AH.q.trim().toLowerCase();
-  const hist=all.filter(j=>dayOf(j)!==td).map(j=>({day:dayOf(j),at:j.own.actionedAt,j}));
+  const hist=all.filter(j=>dayOf(j)!==td&&!j.sampleHold).map(j=>({day:dayOf(j),at:j.own.actionedAt,j}));
   Object.keys(OWN.jobs).forEach(k=>{const e=OWN.jobs[k];if(!e||!e.actionedAt||k.startsWith('wo|')||k.startsWith('man|')||JOBS.some(j=>j.key===k))return;
     if(FILTER.co&&e.co!==FILTER.co)return;hist.push({day:iso(pd(e.actionedAt)),at:e.actionedAt,gone:e})});
   const hl=hist.filter(h=>(!AH.from||h.day>=AH.from)&&(!AH.to||h.day<=AH.to)&&(!q||(h.j?(h.j.doc+' '+h.j.cust+' '+h.j.lines.map(l=>l.code).join(' ')+' '+(h.j.own.actionedBy||'')):(h.gone.so+' '+(h.gone.cust||'')+' '+(h.gone.actionedBy||''))).toLowerCase().includes(q))).sort((a,b)=>b.at.localeCompare(a.at));
@@ -645,7 +656,7 @@ function jobDetail(j,ro){
   const embRoom=ro==='emb'&&can('emb');   // v0.12: the EMB WO (Excel / PDF) is the EMB room's to print, from the EMB queue only
   const hasLogo=w&&j.src==='sage'&&formFor(j).logos.length>0;   // v0.12: once a logo is on the order the products are already listed in the logo grid: the garment table folds away
   const showG=!hasLogo||SHOWG.has(j.key);
-  let h=`<div class="detail">${logoBox(j,w)}
+  let h=`<div class="detail">${logoBox(j,w)}${sampleBox(j,ro)}
    ${w?`<div class="field"><label>Notes for the EMB room</label><input id="f_notes" value="${esc(j.src==='sage'?j.notes:'')}"></div>`:(j.src==='sage'&&j.notes?`<div class="muted" style="margin:6px 0"><b>Notes for the EMB room:</b> ${esc(j.notes)}</div>`:'')}${!w&&j.colours?`<div class="muted" style="margin:6px 0"><b>Thread colours:</b> ${esc(j.colours)}</div>`:''}
    ${hasLogo?`<div class="muted" style="margin:6px 0"><a href="#" onclick="event.preventDefault();if(SHOWG.has('${esc(j.key)}'))SHOWG.delete('${esc(j.key)}');else SHOWG.add('${esc(j.key)}');render()">${showG?'Hide':'Show'} garment detail (stock, bins, Sage text)</a></div>`:''}
    ${showG?`<table style="margin-top:10px"><thead><tr><th>Garment</th><th class="num">Ordered</th><th class="num">To go</th><th>Works order file (older jobs)</th><th>Bin</th><th>Stock</th><th>Picked</th><th>Sage text</th></tr></thead><tbody>
@@ -657,10 +668,11 @@ function jobDetail(j,ro){
   else if(j.src==='sage'){
     if(w)h+=`<button class="btn btn-gold" onclick="saveJob('${esc(j.jobKey)}')">Save</button>`;
     if(w&&!j.actioned)h+=`<button class="btn btn-green" onclick="actionJob('${esc(j.jobKey)}')" title="Send this job to the EMB room: it moves to the Actioned tab">Move to Actioned</button>`;
+    if(w&&!j.sampleHold&&SAMP_OPEN!==j.key)h+=`<button class="btn btn-grey" onclick="SAMP_OPEN='${esc(j.jobKey)}';render()" title="A new logo the customer must approve first: the EMB room runs a sample, sales send the approval form; the EMB lead time starts once approved">New logo approval</button>`;   // v0.14
     if((w||ro==='actioned')&&can('orders')&&j.actioned)h+=`<button class="btn btn-grey" onclick="unaction('${esc(j.jobKey)}')" title="Put the job back on the Orders tab to edit it. Not possible while any garment is marked picked.">Undo actioned</button>`;   // v0.13: the Actioned tab only undoes; edits happen on the Orders tab
     h+=woBtns;
     if(j.shortPromise)h+=`<span class="pill p-late">promise too soon: ${fdl(j.promised)} is before the EMB lead time (${fdl(j.due)})</span>`;
-    h+=`<span class="muted">${j.actioned?'Actioned '+fdt(o.actionedAt)+(o.actionedBy?' by '+esc(o.actionedBy):''):(j.missing.length?'Needs a logo before it can be actioned':'Press Move to Actioned to send it to the EMB room')}${j.printed?' · EMB WO printed '+fdt(o.printedAt):''}${j.style?' · logo and placement from the planner record '+esc(j.style.code):''}</span>`;
+    h+=`<span class="muted">${j.actioned?'Actioned '+fdt(o.actionedAt)+(o.actionedBy?' by '+esc(o.actionedBy):''):(j.missing.length?'Needs a logo before it can be actioned':'Press Move to Actioned to send it to the EMB room')}${j.sampleHold?' · <b>held until the customer approves the logo sample</b> (not on the pick list or EMB queue; lead time starts at approval)':''}${j.printed?' · EMB WO printed '+fdt(o.printedAt):''}${j.style?' · logo and placement from the planner record '+esc(j.style.code):''}</span>`;
     if(!w&&!ro)h+=`<span class="muted">View only: sign in as the sales office to edit.</span>`;
     if(ro==='emb')h+=`<span class="muted">Logos, placements and notes are the sales office's (Orders / Actioned tabs).</span>`;
     if(ro==='actioned')h+=`<span class="muted">To change logos, placements or notes press Undo actioned, then edit it on the Orders tab.</span>`;
@@ -779,9 +791,173 @@ function ackPromise(k){const j=jobOf(k);if(!j||!can('emb'))return;ownSave('EMB j
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
 function who(){let w='';try{w=localStorage.getItem('emb_who')||''}catch(e){}if(!w){w=prompt('Your name (kept on this PC, shown on the marks you make):','')||'';try{localStorage.setItem('emb_who',w)}catch(e){}}return w}
 
+/* ── v0.14 new logo approval ────────────────────────────────────────────────
+   A logo the customer has not seen embroidered yet must be sampled and approved before the EMB lead time starts.
+   jobs[key].samples[] = {id, ref:'TIB-875819-S1', note, art:'approvals/<ref>-artwork.png', sentAt, sentBy,
+     stitches, machines{}, machineAt, planDay, printedAt, embHold, doneQty, waste, doneLog[], doneAt, doneBy   (the EMB room's marks, as on a product)
+     photo:'approvals/<ref>-photo.jpg', photoAt, form:'approvals/<ref>-approval-form.html', formAt, formBy,
+     signed:'approvals/<ref>-signed.<jpg|pdf>', signedAt, signedBy, approvedAt, approvedBy, rejectedAt, rejectedBy, rejectReason}
+   Send logo to EMB actions the order. While its latest sample is not approved the order is HELD: not on the pick list, EMB queue or
+   plan (j.released = false); its EMB due date = today + lead time ("after approval"), then approval date + lead time. The sample is a
+   row of its own in the EMB queue (unit key <jobKey>~S<id>, no pick: scrap fabric). Done on the sample = "sample complete" for sales.
+   Sales: upload the sample photo, Make approval form (printed / saved as PDF for the customer; HTML copy kept in approvals/), upload the
+   signed form (required), Mark approved (puts the artwork on the order as its library logo when the order has none), or Resample. */
+let SAMP_OPEN=null,SAMP_NOTE='';
+const sampRef=(j,id)=>(j.co==='TIBARD'?'TIB':'OH')+'-'+String(j.doc).replace(/[^A-Za-z0-9]/g,'')+'-S'+id;
+const sampRec=(e,id)=>{e.samples=e.samples||[];let s=e.samples.find(x=>x.id===id);if(!s){s={id};e.samples.push(s)}return s};
+const daysSince=t=>{const d=pd(t);return d?Math.max(0,Math.floor((today()-d)/864e5)):0};
+function sampleStatus(j){
+  const o=j.own||{};
+  j.sampList=(o.samples||[]).filter(s=>s&&s.id).map(s=>Object.assign({},s)).sort((a,b)=>a.id-b.id);
+  const s=j.sampLast=j.sampList.length?j.sampList[j.sampList.length-1]:null;
+  j.sampleApproved=!!(s&&s.approvedAt);
+  j.sampleLive=!!(s&&!s.approvedAt&&!s.rejectedAt);
+  j.sampleHold=j.src==='sage'&&!!s&&!s.approvedAt;
+  j.sampStage=!s?'':s.approvedAt?'approved':s.rejectedAt?'rejected':s.doneAt?(s.signed?'signed':s.formAt?'sent':s.photo?'photo':'complete'):Object.keys(s.machines||{}).length?'machine':'emb';
+  j.sampDays=s&&s.doneAt&&!s.approvedAt?daysSince(s.formAt||s.doneAt):0;
+  j.sampleChase=j.sampleLive&&!!s.doneAt&&j.sampDays>=(SET.sampleChase||7);
+  j.sampNeedsSales=j.src==='sage'&&!!s&&((j.sampleLive&&!!s.doneAt&&!s.signed)||(!!s.rejectedAt&&!s.approvedAt)||(!!s.approvedAt&&!j.logos.length));
+  j.sampShow=j.src==='sage'&&!!s&&(!s.approvedAt||!j.logos.length);
+  j.dueAfterApproval=false;
+  if(j.src==='sage'&&s){const lead=j.co==='TIBARD'?SET.leadTib:SET.leadOH;if(s.approvedAt)j.due=addWorkDays(pd(s.approvedAt),lead);else{j.due=addWorkDays(today(),lead);j.dueAfterApproval=true}}
+  j.released=j.actioned&&!j.sampleHold&&!(j.sampList.length&&!j.logos.length);   // an approved order still needs the approved logo on it before the EMB room sees it
+}
+// the sample as a row in the EMB queue: one piece of scrap fabric, already "picked", its own stitch count, machine, plan day and done mark
+function makeSampleUnit(j,s){
+  const u=Object.create(j);u.job=j;u.jobKey=j.key;u.sample=s;u.part='';u.multi=false;u.key=j.key+'~S'+s.id;u.kind='EMB';
+  u.lines=[{key:u.key,pkey:'',code:'SAMPLE',base:'SAMPLE',desc:'Logo sample on scrap fabric',qty:1,out:1,picked:true,pickedAt:s.sentAt,pickedQty:1,onShelf:true,sources:[{t:'stock',qty:1}],wait:[],txt:s.note?[s.note]:[],bin:'',wos:[],free:null}];
+  u.desc=u.lines[0].desc;u.logos=[];u.nLogos=1;u.logo='Sample #'+s.id;u.logoId='';u.logoImg=s.art?OWN_PAGES+s.art:'';u.place='Sample #'+s.id+(s.note?' · '+s.note:'');u.wos=[];u.woFile=null;u.notes=s.note||'';
+  u.stitches=+s.stitches||0;u.stitchesFrom=u.stitches?'job':'';u.printed=!!s.printedAt;
+  u.transfers=[];u.trMode='';u.trNeed='';u.trShort=0;u.trOff=null;u.promiseChanged=null;u.pulledBack=null;u.missing=[];u.actioned=true;u.released=true;u.sampleHold=false;u.sampleLive=false;u.sampleChase=false;u.shortPromise=false;u.dueAfterApproval=false;
+  pickFields(u,u.lines);
+  const ms=s.machines||{};u.machines=Object.assign({},ms);u.machine=Object.keys(ms)[0]||'';u.machineList=machNames(u.machines);
+  u.doneAt=s.doneAt||'';u.doneBy=s.doneBy||'';u.embHold=s.embHold||null;u.doneQty=+s.doneQty||0;u.waste=+s.waste||0;u.doneLog=s.doneLog||[];u.remaining=Math.max(0,1-u.doneQty);
+  u.added=pd(s.sentAt)||today();u.due=addWorkDays(u.added,2);u.planDay=pd(s.planDay);u.planLate=!!(u.planDay&&u.planDay>u.due);
+  statusChain(u);
+  const mins=u.stitches>0?Math.round(u.stitches/SET.spm+SET.setup):0;   // one piece on one head
+  u.minutesBy={};Object.keys(u.machines).forEach(id=>u.minutesBy[id]=mins);u.minutes=mins;
+  return u;
+}
+const sampleCell=u=>`<div><b>Logo sample</b> × 1 <span class="muted">on scrap fabric · nothing to pick</span></div>${u.sample.note?`<div class="sagetxt" style="white-space:pre-wrap;max-width:320px">${esc(u.sample.note)}</div>`:''}`;
+function sampPill(j){const s=j.sampLast;if(!s||j.src!=='sage')return '';const lab=j.sampList.length>1?'Sample #'+s.id:'Sample';const dd=j.sampDays?' · '+j.sampDays+' day'+(j.sampDays===1?'':'s'):'';
+  const t={emb:[lab+' in EMB queue','p-samp'],machine:[lab+' on '+machNames(s.machines||{}).replace(' (single head)',''),'p-samp'],complete:[lab+' complete: send to customer'+dd,'p-samp'],photo:[lab+' photo in: make the approval form'+dd,'p-samp'],sent:['Waiting on customer approval'+dd,'p-samp'],signed:['Signed form in: mark approved','p-samp'],approved:['Logo approved '+fdl(pd(s.approvedAt))+(j.logos.length?'':' · add the approved logo'),'p-appr'],rejected:['Not approved: resample','p-chase']}[j.sampStage];
+  return t?`<div><span class="pill ${j.sampleChase?'p-chase':t[1]}" title="New logo approval${s.rejectReason?': '+esc(s.rejectReason):''}">${esc(t[0])}${j.sampleChase?' · chase':''}</span></div>`:''}
+function sampleBox(j,ro){
+  if(j.src!=='sage')return '';
+  const w=can('orders')&&ro!=='emb';const k=j.key;const open=SAMP_OPEN===k;
+  if(!j.sampList.length&&!open)return '';
+  let h=`<div class="sbox"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>New logo approval</b><span class="muted">the customer approves an embroidered sample before the EMB lead time starts${j.sampleHold?' · this order is held off the pick list and EMB queue until then':j.sampleApproved?' · approved: due in EMB = approval date + lead time':''}</span></div>`;
+  j.sampList.forEach(s=>{h+=sampleRow(j,s,w)});
+  if(open&&w)h+=`<div class="srow" style="display:block"><div style="display:grid;grid-template-columns:2fr 1fr;gap:10px"><div class="field"><label>Sample logo comment for the EMB room (thread colours, size, anything else)</label><textarea id="s_note" placeholder="e.g. navy 1234 lettering, gold 5678 crest, 80 mm wide, left chest">${esc(SAMP_NOTE)}</textarea></div><div class="field"><label>Digitised logo / artwork (image)</label><input id="s_art" type="file" accept="image/*"><div class="muted" style="margin-top:4px">Kept in approvals/ and shown to the EMB room and on the order once approved.</div></div></div>
+   <div class="actions"><button class="btn btn-gold" onclick="sendSample('${esc(k)}')">Send logo to EMB</button><button class="btn btn-grey" onclick="SAMP_OPEN=null;SAMP_NOTE='';render()">Cancel</button><span class="muted">The order is actioned and marked waiting for approval. The sample goes straight to the EMB queue (no pick: scrap fabric).</span></div></div>`;
+  return h+'</div>';
+}
+function sampleRow(j,s,w){const k=j.key;const u=(j.sampleUnits||[]).find(x=>x.sample.id===s.id);const f=p=>OWN_PAGES+p;const last=j.sampLast&&j.sampLast.id===s.id;
+  const stage=s.approvedAt?'approved':s.rejectedAt?'rejected':s.doneAt?'done':'emb';
+  let h=`<div class="srow"><div style="min-width:170px;max-width:280px"><b>Sample #${s.id}</b> <span class="lid">${esc(s.ref)}</span><div class="muted">sent to EMB ${fdt(s.sentAt)}${s.sentBy?' · '+esc(s.sentBy):''}</div>${s.note?`<div class="sagetxt" style="white-space:pre-wrap">${esc(s.note)}</div>`:''}</div>`;
+  h+=`<div>${s.art?`<a href="${esc(f(s.art))}" target="_blank" title="Artwork sent to the EMB room"><img class="sthumb" src="${esc(f(s.art))}"></a>`:'<span class="muted">no artwork file</span>'}<div class="muted">artwork</div></div>`;
+  h+=`<div style="min-width:150px">${stage==='emb'?(u&&u.machine?`<span class="pill p-mach">on ${esc(u.machineList)}</span>${u.planDay?'<div class="muted">planned '+fdl(u.planDay)+'</div>':''}`:'<span class="pill p-conf">in EMB queue</span>'):`<span class="pill p-done">sample complete</span><div class="muted">${fdt(s.doneAt)}${s.doneBy?' · '+esc(s.doneBy):''}</div>`}${s.stitches?`<div class="muted">${s.stitches} stitches</div>`:''}${s.printedAt?'<div class="muted">sample WO printed</div>':''}</div>`;
+  if(stage!=='emb'){
+    h+=`<div>${s.photo?`<a href="${esc(f(s.photo))}?v=${encodeURIComponent(s.photoAt||'')}" target="_blank"><img class="sthumb" src="${esc(f(s.photo))}?v=${encodeURIComponent(s.photoAt||'')}"></a><div class="muted">sample photo</div>`:'<div class="muted">no photo yet</div>'}${w&&!s.approvedAt?`<label class="btn btn-grey btn-sm" style="display:inline-block;margin-top:3px">${s.photo?'Replace photo':'Upload sample photo'}<input type="file" accept="image/*" style="display:none" onchange="uploadSamplePhoto('${esc(k)}',${s.id},this)"></label>`:''}</div>`;
+    h+=`<div><div>${s.form?`<a href="${esc(f(s.form))}" target="_blank">approval form ↗</a><div class="muted">made ${fdt(s.formAt)}${s.formBy?' · '+esc(s.formBy):''}</div>`:'<span class="muted">no form yet</span>'}</div>${w&&!s.approvedAt&&!s.rejectedAt?`<button class="btn btn-grey btn-sm" style="margin-top:3px" onclick="approvalForm('${esc(k)}',${s.id})" title="Opens the approval form with the sample photo to print or save as PDF for the customer; a copy is kept in approvals/">${s.form?'Approval form again':'Make approval form'}</button>`:''}</div>`;
+    h+=`<div><div>${s.signed?`<a href="${esc(f(s.signed))}" target="_blank">signed form ↗</a><div class="muted">${fdt(s.signedAt)}${s.signedBy?' · '+esc(s.signedBy):''}</div>`:'<span class="muted">signed form not back yet</span>'}</div>${w&&!s.approvedAt&&!s.rejectedAt?`<label class="btn btn-grey btn-sm" style="display:inline-block;margin-top:3px">${s.signed?'Replace signed form':'Upload signed form'}<input type="file" accept="image/*,application/pdf" style="display:none" onchange="uploadSigned('${esc(k)}',${s.id},this)"></label>`:''}</div>`;
+    h+=`<div class="steps">${s.approvedAt?`<span class="pill p-appr">Approved ${fdt(s.approvedAt)}${s.approvedBy?' · '+esc(s.approvedBy):''}</span>`:s.rejectedAt?`<span class="pill p-chase">Not approved ${fdt(s.rejectedAt)}</span><span class="muted">${esc(s.rejectReason||'')}</span>`:(w?`<button class="btn btn-green btn-sm" onclick="approveSample('${esc(k)}',${s.id})" ${s.signed?'':'disabled title="Upload the signed approval form first"'}>Mark approved</button><button class="btn btn-grey btn-sm" onclick="resample('${esc(k)}',${s.id})" title="The customer wants changes: the EMB room runs a new sample and the approval starts again">Resample</button>`:'')+(last&&j.sampDays&&!s.approvedAt&&!s.rejectedAt?`<span class="muted ${j.sampleChase?'late':''}">${j.sampDays} day${j.sampDays===1?'':'s'} since ${s.formAt?'the form went out':'the sample was finished'}${j.sampleChase?' · chase the customer':''}</span>`:'')}</div>`;
+  }else if(w&&!s.rejectedAt)h+=`<div class="steps"><button class="btn btn-grey btn-sm" onclick="resample('${esc(k)}',${s.id})" title="Cancel this sample and send a new one to the EMB room">Resample</button></div>`;
+  return h+'</div>'}
+// EMB queue drill-down for a sample row
+function sampleDetail(u){const j=u.job,s=u.sample;const e=can('emb');
+  return `<div class="detail"><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">${s.art?`<a href="${esc(OWN_PAGES+s.art)}" target="_blank"><img class="sthumb" src="${esc(OWN_PAGES+s.art)}" style="max-height:140px;max-width:260px"></a>`:''}<div style="flex:1;min-width:260px"><div><b>Logo sample #${s.id}</b> for ${esc(j.cust)} · SO ${esc(j.doc)} · <span class="lid">${esc(s.ref)}</span></div><div class="muted">Sent to EMB ${fdt(s.sentAt)}${s.sentBy?' by '+esc(s.sentBy):''}${j.user?' · sales: '+esc(j.user):''}</div>${s.note?`<div class="sagetxt" style="white-space:pre-wrap;margin-top:4px">${esc(s.note)}</div>`:''}
+   <div class="muted" style="margin-top:6px">Run one sample on scrap fabric (nothing to pick), type the stitch count, choose a machine, then mark it <b>Done</b>: the order goes back to the sales office as "sample complete" and they send it to the customer on the approval form. The order's garments (${esc(j.parts.map(p=>p.base+' × '+p.lines.reduce((a,l)=>a+l.out,0)).join(', '))}) stay off the pick list and EMB queue until the customer approves.</div></div></div>
+   <div class="actions">${e?`<button class="btn btn-grey" onclick="printJobs(['${esc(u.key)}'])" title="Print the sample works order, or Save as PDF">Sample WO (PDF / print)</button>`:''}${s.printedAt?`<span class="muted">printed ${fdt(s.printedAt)}</span>`:''}<a class="muted" style="margin-left:auto" href="https://luke5446.github.io/SOPtracker/?so=${esc(j.doc)}" target="_blank">Open in Order tracker ↗</a></div></div>`}
+// shrink an image to max px on its long side; 'jpeg' for photos (white background), 'png' for artwork
+function shrinkTo(file,max,fmt){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);const d=fmt==='jpeg'?c.toDataURL('image/jpeg',0.85):c.toDataURL('image/png');URL.revokeObjectURL(u);res({b64:d.split(',')[1],dataUrl:d})};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('not an image'))};img.src=u})}
+function sendSample(k){const j=jobOf(k);if(!j||!can('orders')||j.src!=='sage')return;const note=val('s_note');const inp=document.getElementById('s_art');const f=inp&&inp.files&&inp.files[0];
+  if(!note&&!f){alert('Type what the EMB room needs to know (thread colours, size...) or add the digitised logo image.');return}
+  const id=(j.sampList.length?Math.max.apply(null,j.sampList.map(s=>s.id)):0)+1;const ref=sampRef(j,id);
+  const save=art=>ownSave('EMB sample '+ref+' sent to EMB',d=>{const e=jobRec(d,j);const now=new Date().toISOString();e.samples=e.samples||[];e.samples.push({id,ref,note,art:art||'',sentAt:now,sentBy:who()});
+    if(!e.actionedAt){e.actionedAt=now;e.actionedBy=who();e.promisedAt=iso(j.promised)}return true},ok=>{if(ok){SAMP_OPEN=null;SAMP_NOTE='';build();render()}});
+  if(f)shrinkTo(f,900,'png').then(r=>{const path='approvals/'+ref+'-artwork.png';ownPutFile(path,r.b64,'Sample artwork '+ref,ok=>{if(ok)save(path)})}).catch(e=>alert('Could not read the image: '+e.message));else save('')}
+function uploadSamplePhoto(k,id,inp){const j=jobOf(k);const f=inp.files&&inp.files[0];if(!j||!f||!can('orders'))return;const s=j.sampList.find(x=>x.id===id);if(!s)return;
+  shrinkTo(f,1200,'jpeg').then(r=>{const path='approvals/'+s.ref+'-photo.jpg';ownPutFile(path,r.b64,'Sample photo '+s.ref,ok=>{if(!ok)return;ownSave('EMB sample '+s.ref+' photo',d=>{const e=d.jobs[k];if(!e)return false;const x=sampRec(e,id);x.photo=path;x.photoAt=new Date().toISOString();return true},ok2=>{if(ok2){build();render()}})})}).catch(e=>alert('Could not read the image: '+e.message))}
+function uploadSigned(k,id,inp){const j=jobOf(k);const f=inp.files&&inp.files[0];if(!j||!f||!can('orders'))return;const s=j.sampList.find(x=>x.id===id);if(!s)return;
+  const put=(path,b64)=>ownPutFile(path,b64,'Signed approval form '+s.ref,ok=>{if(!ok)return;ownSave('EMB sample '+s.ref+' signed form uploaded',d=>{const e=d.jobs[k];if(!e)return false;const x=sampRec(e,id);x.signed=path;x.signedAt=new Date().toISOString();x.signedBy=who();return true},ok2=>{if(ok2){build();render()}})});
+  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){if(f.size>10*1024*1024){alert('The PDF is over 10 MB.');return}const rd=new FileReader();rd.onload=()=>put('approvals/'+s.ref+'-signed.pdf',String(rd.result).split(',')[1]);rd.readAsDataURL(f)}
+  else shrinkTo(f,1600,'jpeg').then(r=>put('approvals/'+s.ref+'-signed.jpg',r.b64)).catch(e=>alert('Could not read the file: '+e.message))}
+function approveSample(k,id){const j=jobOf(k);if(!j||!can('orders'))return;const s=j.sampList.find(x=>x.id===id);if(!s)return;
+  if(!s.signed){alert('Upload the signed approval form first: a logo cannot be marked approved without it.');return}
+  if(!confirm('Mark this logo approved? The EMB lead time starts today ('+fdl(today())+'); due in EMB '+fdl(addWorkDays(today(),j.co==='TIBARD'?SET.leadTib:SET.leadOH))+'.'))return;
+  const addLogo=!j.logos.length&&!!s.art&&confirm('Put the artwork sent with this sample on the order as its logo (saved in the logo library with an ID)?\n\nCancel = approve without it and add the correct logo on the Orders tab.');
+  ownSave('EMB sample '+s.ref+' approved by customer',d=>{const e=d.jobs[k];if(!e)return false;const now=new Date().toISOString();const r=sampRec(e,id);r.approvedAt=now;r.approvedBy=who();
+    if(addLogo){let lg=d.logos.find(x=>x.img===s.art);if(!lg){lg={id:nextLogoId(d,j.co),co:j.co,name:((j.cust||'').trim()||'Customer')+' logo',acct:j.acct,cust:j.cust,place:'',stitches:+s.stitches||0,at:now,img:s.art,imgAt:now,stitchesAt:s.stitches?now:''};if(d.logos.some(x=>x.name.toLowerCase()===lg.name.toLowerCase()&&x.cust===j.cust))lg.name+=' ('+s.ref+')';d.logos.push(lg)}
+      lg.approvedAt=now;lg.approvedForm=r.signed;lg.approvedSO=j.doc;
+      const bases=j.parts.map(p=>p.base);e.logos=[{name:lg.name,place:'',logoId:lg.id,parts:bases,places:{},stitches:+s.stitches||0}];e.logo=lg.name;e.place='';e.logoId=lg.id;delete FORM[k]}
+    return true},ok=>{if(ok){build();render()}})}
+function resample(k,id){const j=jobOf(k);if(!j||!can('orders'))return;const s=j.sampList.find(x=>x.id===id);if(!s)return;
+  const reason=prompt('Why is a new sample needed? (what the customer wants changed)','');if(reason===null)return;
+  ownSave('EMB sample '+s.ref+' not approved: resample',d=>{const e=d.jobs[k];if(!e)return false;const r=sampRec(e,id);r.rejectedAt=new Date().toISOString();r.rejectedBy=who();r.rejectReason=reason.trim();return true},
+    ok=>{if(ok){SAMP_OPEN=k;SAMP_NOTE=(s.note?s.note+'\n':'')+(reason.trim()?'Change for sample '+(s.id+1)+': '+reason.trim():'');build();render()}})}
+async function toDataUrl(url){try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)return '';const b=await r.blob();return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result));fr.onerror=()=>res('');fr.readAsDataURL(b)})}catch(e){return ''}}
+// the approval form: opens in a new tab (print / save as PDF for the customer) and a self-contained copy is saved to approvals/
+async function approvalForm(k,id){const j=jobOf(k);if(!j)return;const s=j.sampList.find(x=>x.id===id);if(!s)return;
+  if(!s.photo&&!confirm('No sample photo has been uploaded yet, so the form will have an empty picture box. Make it anyway?'))return;
+  const wnd=window.open('','_blank');
+  const brand=await toDataUrl(OWN_PAGES+(BRAND_IMG[j.co]||BRAND_IMG.TIBARD));const photo=s.photo?await toDataUrl(OWN_PAGES+s.photo+'?v='+encodeURIComponent(s.photoAt||'')):'';
+  const html=approvalHtml(j,s,brand||OWN_PAGES+(BRAND_IMG[j.co]||BRAND_IMG.TIBARD),photo||(s.photo?OWN_PAGES+s.photo:''));
+  if(wnd){wnd.document.open();wnd.document.write(html);wnd.document.close()}else alert('The browser blocked the pop-up. Allow pop-ups for this site, or open the saved copy from the "approval form" link.');
+  if(!can('orders'))return;
+  const path='approvals/'+s.ref+'-approval-form.html';
+  ownPutFile(path,b64e(html),'Approval form '+s.ref,ok=>{if(!ok)return;ownSave('EMB sample '+s.ref+' approval form made',d=>{const e=d.jobs[k];if(!e)return false;const r=sampRec(e,id);r.form=path;if(!r.formAt)r.formAt=new Date().toISOString();r.formBy=who();return true},ok2=>{if(ok2){build();render()}})})}
+function approvalHtml(j,s,brand,photo){
+  const co=COMPANY[j.co]||'Tibard Ltd',lead=j.co==='TIBARD'?SET.leadTib:SET.leadOH,oh=j.co!=='TIBARD';
+  const navy=oh?'#b3261e':'#1F3864',gold=oh?'#b3261e':'#C9A24B';
+  const terms=[
+   'Please check the embroidery shown above carefully: spelling, layout, thread colours, size and placement. By signing this form you confirm that it is correct and may be applied to your goods.',
+   'Approval from an image: thread colours can look different on a screen or a print-out from the finished embroidery. If colour is critical, please request a physical sample before approving.',
+   'Once this form is signed, '+co+' is not responsible for errors in the approved design (lettering, colours, size or placement) and cannot accept returns, replacements or credits for goods decorated to it.',
+   'Any change to the design after this form is signed is a new design: it needs a new sample and approval, may carry new digitising / set-up charges, and goods already decorated remain chargeable.',
+   'Your embroidery is not scheduled until the signed form is received. Our embroidery lead time ('+lead+' working days) runs from the working day after we receive it, not from the order date. A physical sample adds to this.',
+   'You confirm that you own, or are licensed to use, the logo, artwork and any trade marks supplied, and you will indemnify '+co+' against any claim arising from their use.',
+   'Goods decorated to your design are made to order and cannot be returned or exchanged unless faulty. Your statutory rights are not affected.'];
+  return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Embroidery approval form ${esc(s.ref)}</title>
+<style>@page{size:A4;margin:14mm}body{font-family:'Segoe UI',Arial,sans-serif;color:#1c2431;margin:0;padding:18px 24px;max-width:186mm;font-size:12.5px;line-height:1.4}
+.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid ${navy};padding-bottom:8px;margin-bottom:12px}.hd img{max-height:52px;max-width:230px}.hd h1{font-size:21px;color:${navy};margin:0}.hd .sub{font-size:12px;color:#6b7686}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;margin:10px 0;font-size:12.5px}.kv b{display:inline-block;min-width:118px;color:#555;font-weight:600}
+.pic{border:1.5px solid ${navy};border-radius:6px;min-height:78mm;display:flex;align-items:center;justify-content:center;background:#fafbfd;margin:6px 0 2px;overflow:hidden}.pic img{max-height:95mm;max-width:100%}.pic .ph{color:#9aa3b2;font-size:13px}
+h2{font-size:14px;color:${navy};margin:14px 0 4px;border-left:4px solid ${gold};padding-left:8px}.note{background:#f3f5f9;border-radius:6px;padding:7px 10px;font-size:12px;white-space:pre-wrap}
+.opts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:6px 0}.opt{border:1px solid #cdd3dd;border-radius:6px;padding:7px 9px;display:flex;gap:9px;align-items:flex-start;font-size:12px}.box{width:17px;height:17px;border:1.5px solid #333;border-radius:3px;flex:none;margin-top:1px}.opt small{display:block;color:#6b7686;font-size:11px}
+.changes{border:1px solid #cdd3dd;border-radius:6px;min-height:16mm;margin-top:4px}
+.sign{display:grid;grid-template-columns:1.4fr 1fr 1fr .8fr;gap:10px;margin-top:8px}.sign div{border:1px solid #333;border-radius:4px;height:19mm;position:relative;font-size:10.5px;color:#555;padding:4px 6px}
+.terms{font-size:10px;color:#333;margin-top:10px}.terms ol{margin:3px 0 0 16px;padding:0}.terms li{margin-bottom:2px}
+.ft{margin-top:10px;font-size:10px;color:#6b7686;border-top:1px solid #dfe4ec;padding-top:5px;display:flex;justify-content:space-between}
+.bar{position:sticky;top:0;background:#1F3864;color:#fff;padding:8px 12px;margin:-18px -24px 14px;display:flex;gap:10px;align-items:center;font-size:13px}.bar button{background:#C9A24B;border:none;border-radius:5px;padding:6px 12px;font-weight:600;cursor:pointer}@media print{.bar{display:none}}</style></head><body>
+<div class="bar"><button onclick="window.print()">Print / Save as PDF</button><span>Send the PDF (or print) to the customer; they sign and return it. Upload the signed copy in the EMB app and press Mark approved.</span></div>
+<div class="hd"><div><h1>Embroidery Approval Form</h1><div class="sub">${esc(co)} · form ${esc(s.ref)} · ${fdl(today())} ${today().getFullYear()}</div></div><img src="${esc(brand)}" alt="${esc(co)}"></div>
+<p>Before we embroider your goods we need your approval of the design below. You can approve it from this image or ask for a physical sample. Please tick one option, sign, and return this form to your sales contact. <b>Your embroidery is scheduled only once we receive the signed form.</b></p>
+<div class="kv"><div><b>Customer</b> ${esc(j.cust)}</div><div><b>Our order number</b> ${esc(j.doc)}</div><div><b>Your order reference</b> ${esc(j.ref||'–')}</div><div><b>Sales contact</b> ${esc(j.user||'')}</div><div><b>Logo / design</b> ${esc(((j.cust||'').trim()||'Customer')+' logo')} · sample ${s.id}</div><div><b>Garments</b> ${esc(j.parts.map(p=>p.base).join(', '))}</div></div>
+<h2>Your embroidery</h2><div class="pic">${photo?`<img src="${esc(photo)}" alt="embroidered sample">`:'<span class="ph">Sample photo</span>'}</div>
+${s.note?`<div class="note"><b>Sampled as:</b> ${esc(s.note)}</div>`:''}
+<h2>Approval options</h2><div class="opts"><div class="opt"><span class="box"></span><div><b>Approved as shown</b><small>Please embroider my goods to this design.</small></div></div><div class="opt"><span class="box"></span><div><b>Send me a physical sample</b><small>Do not sign the approval until you have seen it.</small></div></div><div class="opt"><span class="box"></span><div><b>Changes needed</b><small>Describe them below; a new sample will be made.</small></div></div></div>
+<div class="changes"></div>
+<div class="sign"><div>Signature</div><div>Print name</div><div>Position</div><div>Date</div></div>
+<div class="terms"><b>Terms of approval</b><ol>${terms.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol></div>
+<div class="ft"><span>${esc(co)} · embroidery approval ${esc(s.ref)}</span><span>Please return the signed form to your sales contact</span></div>
+</body></html>`;
+}
+// sample works order for the EMB room (print)
+function sampleWop(u){const j=u.job,s=u.sample;
+  return `<div class="wop"><div class="hd"><div><h1>Embroidery SAMPLE works order</h1><div>${j.co==='TIBARD'?'Tibard':'Oliver Harvey'} · new logo approval · printed ${fdt(new Date().toISOString())}</div></div><div class="k">SO ${esc(j.doc)}</div></div>
+  <div class="kv"><div><b>Customer</b> ${esc(j.cust)}</div><div><b>Sample</b> #${s.id} · ${esc(s.ref)}</div><div><b>Order ref</b> ${esc(j.ref||'–')}</div><div><b>Sales person</b> ${esc(j.user||'–')}</div><div><b>Sent to EMB</b> ${fdt(s.sentAt)}${s.sentBy?' by '+esc(s.sentBy):''}</div><div><b>Stitch count</b> ${s.stitches||'–'}</div><div><b>Machine</b> ${esc(u.machineList||'–')}</div><div><b>Est. time</b> ${u.minutes?u.minutes+' min':'–'}</div></div>
+  <div class="big">Run ONE sample on scrap fabric. Nothing is picked for this: the order's garments wait until the customer has approved the logo.</div>
+  <div class="big">Garments on the order: ${esc(j.parts.map(p=>p.base+' × '+p.lines.reduce((a,l)=>a+l.out,0)).join(', '))}</div>
+  ${s.note?`<p style="margin-top:8px;white-space:pre-wrap"><b>Sales office comment:</b> ${esc(s.note)}</p>`:''}
+  ${j.sageTxt.length?`<p><b>Sage text:</b> ${j.sageTxt.map(esc).join(' / ')}</p>`:''}
+  <div class="logo">${s.art?`<img src="${esc(OWN_PAGES+s.art)}" alt="artwork">`:'Artwork: see the e-mail from the sales office'}</div>
+  <div class="sign"><div>Embroidered by / machine / date</div><div>Stitch count</div><div>Handed to sales / date</div></div></div>`;
+}
+
 /* ── pick list (warehouse) ──────────────────────────────────────────────── */
 function renderPick(){
-  const all=applyFilter(JOBS.filter(j=>j.status!=='done'&&j.pickState!=='all'&&j.actioned));   // v0.9: a job already put on a machine stays here until it is picked   // only actioned jobs reach the warehouse
+  const all=applyFilter(JOBS.filter(j=>j.status!=='done'&&j.pickState!=='all'&&j.released));   // v0.14: released = actioned and not waiting on a logo approval   // v0.9: a job already put on a machine stays here until it is picked   // only actioned jobs reach the warehouse
   const w=can('pick');
   const ready=all.filter(j=>j.pickStatus==='ready'),picking=all.filter(j=>j.pickStatus==='picking'||j.pickStatus==='part'),prod=all.filter(j=>j.pickStatus==='production'),wait=all.filter(j=>j.pickStatus==='waiting');
   const ticked=[...TICK].filter(k=>ready.some(j=>j.key===k));
@@ -855,7 +1031,7 @@ function pickDoc(j){
 /* ── EMB queue ──────────────────────────────────────────────────────────── */
 let EMB_TICK=new Set(),EDIT_MACH=null,EDIT_DONE=null;
 function renderEmb(){
-  const every=applyFilter(UNITS.filter(u=>u.status!=='done'&&u.actioned));   // a job reaches the EMB room once the sales office has actioned it; v0.10: one row per product of an order
+  const every=applyFilter(UNITS.filter(u=>u.status!=='done'&&u.released));   // v0.14: an order waiting on a logo approval is held back; its Sample row is here instead   // a job reaches the EMB room once the sales office has actioned it; v0.10: one row per product of an order
   const onM=FILTER.tile?MACHINES.find(m=>m.id===FILTER.tile):null;   // v0.9: a machine tile opens that machine's list
   const list=onM?every.filter(u=>u.machines[onM.id]):every.filter(u=>!Object.keys(u.machines).length);
   const w=can('emb');
@@ -888,7 +1064,7 @@ function renderEmb(){
     if(w)h+=`<button class="btn btn-grey btn-sm" onclick="holdJob('${esc(u.key)}')" title="Hold this job (artwork query, waiting on a replacement...). It stays on the machine but is skipped by the auto-plan.">Hold</button>`;
     if(w&&onM)h+=`<div style="margin-top:4px"><button class="btn btn-grey btn-sm" onclick="backToQueue('${esc(u.key)}')" title="Undo the machine choice: the job goes back to the EMB queue (and off the plan)" style="white-space:nowrap">Undo</button></div>`;   // v0.12
     return h};
-  const partCell=u=>u.multi?`<div><span class="pill p-grey" title="One product of this order: its other products are rows of their own and can go on other machines">${esc(u.part)} · ${u.job.parts.findIndex(p=>p.base===u.part)+1} of ${u.job.parts.length}</span></div>`:'';
+  const partCell=u=>u.sample?`<div><span class="pill p-samp" title="Logo sample for customer approval: run on scrap fabric, nothing to pick">Sample #${u.sample.id}</span></div>`:u.multi?`<div><span class="pill p-grey" title="One product of this order: its other products are rows of their own and can go on other machines">${esc(u.part)} · ${u.job.parts.findIndex(p=>p.base===u.part)+1} of ${u.job.parts.length}</span></div>`:'';
   const cap=(SET.hoursDay||7.5)*60;const unQ=every.filter(u=>!Object.keys(u.machines).length).length;
   const mt=(m)=>{const n=nBy[m.id]||0,mins=byM[m.id]||0;const cls=mins>cap?'over':mins>cap*0.7?'heavy':n?'busy':'';return `<div class="mtile ${/^DTF/.test(m.id)?'dtf':''} ${cls} ${FILTER.tile===m.id?'on':''}" onclick="FILTER.tile=FILTER.tile==='${m.id}'?'':'${m.id}';render()"><div class="mh">${esc(m.name.replace(' (single head)',''))}</div><div class="mn">${n}</div><div class="ms">${n===1?'live job':'live jobs'}${mins?' · '+Math.round(mins/60*10)/10+' h':''}${n?' · '+(pkBy[m.id]||0)+' picked':''}${hBy[m.id]?' · <span style="color:#880e4f">'+hBy[m.id]+' on hold</span>':''}${cBy[m.id]?' · <span style="color:#c0392b;font-weight:600">'+cBy[m.id]+' date changed</span>':''}${m.heads===1?' · single head':''}</div></div>`};
   return `<div class="tiles"><div class="mtile q ${unQ?'busy':''} ${FILTER.tile?'':'on'}" onclick="FILTER.tile='';render()"><div class="mh">Queue</div><div class="mn">${unQ}</div><div class="ms">to put on a machine</div></div>${MACHINES.map(mt).join('')}</div>
@@ -896,8 +1072,8 @@ function renderEmb(){
   ${chgRows.length?`<div class="err"><b>${new Set(chgRows.map(u=>u.jobKey)).size} order${new Set(chgRows.map(u=>u.jobKey)).size>1?'s have':' has'} a changed Sage promise date</b> since the sales office actioned it. Rows are tinted red. For a job already on a machine or planned: re-print the EMB WO and move it in the plan, then press OK.<div style="margin-top:4px">${chgRows.map(u=>`<div>${coTag(u.co)}<span class="code">${esc(u.doc)}</span>${u.multi?' <span class="code">'+esc(u.part)+'</span>':''} ${esc(u.cust)} · promised ${fdl(u.promiseChanged.from)} → <b>${fdl(u.promiseChanged.to)}</b>${u.machineList?' · on <b>'+esc(u.machineList)+'</b>':' · not on a machine'}${u.planDay?' · planned <b>'+fdl(u.planDay)+'</b>':''}${u.printed?' · WO printed':''} ${w?`<button class="btn btn-grey btn-sm" onclick="ackPromise('${esc(u.key)}')">OK</button>`:''}</div>`).join('')}</div></div>`:''}
   <div class="card"><h2>${onM?esc(onM.name)+' <span class="muted" style="font-weight:400">· <a href="#" onclick="event.preventDefault();FILTER.tile=\'\';render()">back to the queue</a></span>':'EMB queue'} <span class="r">${list.length} ${onM?'jobs on this machine · picked first, then by due date · mark Done here':'actioned jobs not yet on a machine · picked first, then by due date'} · a row per product</span><button class="btn btn-gold btn-sm" ${ticked.length?'':'disabled'} onclick="printJobs(${JSON.stringify(ticked).replace(/"/g,'&quot;')})">Print ${ticked.length} ticked WO${ticked.length===1?'':'s'}</button><button class="btn btn-grey btn-sm" onclick="embTickAll(${JSON.stringify(sorted.map(u=>u.key)).replace(/"/g,'&quot;')})">Tick all</button></h2>${filterBar()}
   <table><thead><tr><th></th><th>Order</th><th>Customer</th><th>Job</th><th>Garments</th><th>Picked</th><th>Due</th><th>Stitches</th><th class="num">Est. min</th><th>Machine</th><th></th></tr></thead><tbody>
-  ${sorted.map(u=>jobRow(u,u=>`<td onclick="event.stopPropagation()"><input type="checkbox" class="chk" ${EMB_TICK.has(u.key)?'checked':''} onchange="embTick('${esc(u.key)}',this.checked)"></td><td>${soCell(u)}${partCell(u)}${u.src==='manual'?' <span class="pill p-grey">stock job</span>':''}${u.src==='planner'&&!u.embOnly?' <span class="pill p-wo">special make</span>':''}</td><td>${esc(u.cust)}</td><td>${kindPill(u.kind)}${logoCell(u)}${trCell(u)}${u.place?`<div class="muted clip" title="${esc(u.place)}">${esc(u.place)}</div>`:''}${u.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">WO file ↗</a></div>`).join('')}</td><td>${linesCell(u)}</td>
-   <td>${u.pickState==='all'?'<span class="pill p-pick">Picked</span>':u.pickState==='part'?'<span class="pill p-part">Part picked</span>':Object.keys(u.machines).length?'<span class="pill p-grey">Not picked</span>':pill(u.status)}${u.shortLines&&u.pickState!=='all'?`<div class="muted">${u.shortLines} line${u.shortLines>1?'s':''} not on the shelf</div>`:''}</td>
+  ${sorted.map(u=>jobRow(u,u=>`<td onclick="event.stopPropagation()"><input type="checkbox" class="chk" ${EMB_TICK.has(u.key)?'checked':''} onchange="embTick('${esc(u.key)}',this.checked)"></td><td>${soCell(u)}${partCell(u)}${u.src==='manual'?' <span class="pill p-grey">stock job</span>':''}${u.src==='planner'&&!u.embOnly?' <span class="pill p-wo">special make</span>':''}</td><td>${esc(u.cust)}</td><td>${u.sample&&u.sample.art?`<img class="logoimg" src="${esc(OWN_PAGES+u.sample.art)}" style="max-height:40px" title="artwork sent with the sample">`:''}${kindPill(u.kind)}${logoCell(u)}${trCell(u)}${u.place?`<div class="muted clip" title="${esc(u.place)}">${esc(u.place)}</div>`:''}${u.wos.map(x=>`<div><a href="${esc(OWN_PAGES+x.path)}" target="_blank" onclick="event.stopPropagation()">WO file ↗</a></div>`).join('')}</td><td>${u.sample?sampleCell(u):linesCell(u)}</td>
+   <td>${u.sample?'<span class="pill p-grey" title="A logo sample is run on scrap fabric: there is nothing to pick">no pick · scrap</span>':u.pickState==='all'?'<span class="pill p-pick">Picked</span>':u.pickState==='part'?'<span class="pill p-part">Part picked</span>':Object.keys(u.machines).length?'<span class="pill p-grey">Not picked</span>':pill(u.status)}${u.shortLines&&u.pickState!=='all'?`<div class="muted">${u.shortLines} line${u.shortLines>1?'s':''} not on the shelf</div>`:''}</td>
    <td>${dueCell(u)}${u.promiseChanged?`<div><span class="pill p-late" title="The Sage promise date changed after the sales office actioned this job">promise ${fdl(u.promiseChanged.from)} → ${fdl(u.promiseChanged.to)}</span>${w?` <button class="btn btn-grey btn-sm" onclick="event.stopPropagation();ackPromise('${esc(u.key)}')">OK</button>`:''}</div>`:''}</td>
    <td onclick="event.stopPropagation()">${stCell(u)}</td>
    <td class="num">${u.minutes||'<span class="muted">–</span>'}${Object.keys(u.machines).length>1?`<div class="muted">${Object.keys(u.machines).map(id=>(MACHINES.find(m=>m.id===id)||{name:id}).name.replace(/ \(.*\)/,'')+' '+u.minutesBy[id]).join(' · ')}</div>`:''}</td>
@@ -915,6 +1091,7 @@ function saveMachines(k){const u=unitOf(k);if(!u||!can('emb'))return;const j=u.j
 // v0.10: i = which of the job's logos the count is for (0 when it has one)
 function setStitches(k,v,i){
   const j=jobOf(k);if(!j||!can('emb'))return;const n=+v||0;i=+i||0;const lg=j.logos[i]||null;
+  const su=unitOf(k);if(su&&su.sample){ownSave('EMB sample '+su.sample.ref+' stitches '+n,d=>{partRec(jobRec(d,j),su).stitches=n;return true},ok=>{if(ok){build();render()}});return}   // v0.14: a sample keeps its own count
   let remember=false,name=lg?lg.name:'';
   if(n>0){if(!name){name=prompt('Remember this stitch count for which logo? (leave blank to keep it on this job only)','')||'';}
     else remember=confirm('Remember '+n+' stitches for "'+name+'" so the next order gets it automatically?');
@@ -931,7 +1108,7 @@ function setMachine(k,m){const u=unitOf(k);if(!u||!can('emb'))return;const j=u.j
 // v0.12: undo the machine choice - the job (or product) goes back to the EMB queue and off the plan; done / hold marks are kept
 function backToQueue(k){const u=unitOf(k);if(!u||!can('emb'))return;const j=u.job||u;
   if(!confirm('Take '+(j.src==='sage'?'SO '+j.doc:j.ref)+(u.multi?' '+u.part:'')+' off '+(u.machineList||'the machine')+' and put it back in the EMB queue?'))return;
-  ownSave('EMB job '+j.doc+' '+j.kind+(u.multi?' '+u.part:'')+' back to queue',d=>{const e=jobRec(d,j);const r=partRec(e,u);r.machines={};delete r.machine;r.machineAt='';if(u.multi)r.planDay='';else delete e.planDay;return true},ok=>{if(ok){build();render()}})}
+  ownSave('EMB job '+j.doc+' '+j.kind+(u.multi?' '+u.part:'')+' back to queue',d=>{const e=jobRec(d,j);const r=partRec(e,u);r.machines={};delete r.machine;r.machineAt='';if(u.multi||u.sample)r.planDay='';else delete e.planDay;return true},ok=>{if(ok){build();render()}})}
 // v0.10: every product of the order on the one machine (the products' own machine marks are cleared so they follow the job)
 function setMachineAll(k,m){const j=jobOf(k);if(!j||!can('emb'))return;
   if(m&&!MACHINES.find(x=>x.id===m)){render();return}
@@ -953,7 +1130,7 @@ function saveDone(k){const u=unitOf(k);if(!u||!can('emb'))return;const j=u.job||
     r.doneQty=(+r.doneQty||0)+q;r.waste=(+r.waste||0)+waste;(r.doneLog=r.doneLog||[]).push({at:now,by,qty:q,waste});
     if(r.doneQty>=u.qty){r.doneAt=now;r.doneBy=by;
       // the whole order is done once every product is: the job-level mark is what the Order tracker reads
-      if(u.multi&&j.units.every(x=>x.key===u.key||x.doneAt)){e.doneAt=now;e.doneBy=by}}
+      if(u.multi&&!u.sample&&j.units.every(x=>x.key===u.key||x.doneAt)){e.doneAt=now;e.doneBy=by}}
     return true},ok=>{if(ok){EDIT_DONE=null;build();render()}})}
 function holdJob(k){const u=unitOf(k);if(!u||!can('emb'))return;const j=u.job||u;
   const reason=prompt('Why is this job on hold? (e.g. artwork query, waiting on a replacement garment)','');if(reason===null)return;
@@ -962,6 +1139,7 @@ function releaseJob(k){const u=unitOf(k);if(!u||!can('emb'))return;const j=u.job
   ownSave('EMB job '+j.doc+' '+j.kind+(u.multi?' '+u.part:'')+' released from hold',d=>{const e=d.jobs[j.key];if(!e)return false;const r=partRec(e,u);const h=r.embHold;delete r.embHold;if(h)(r.holdLog=r.holdLog||[]).push(Object.assign({},h,{releasedAt:new Date().toISOString(),releasedBy:who()}));return true},ok=>{if(ok){build();render()}})}
 function undoDone(k){const u=unitOf(k);if(!u||!can('emb'))return;const j=u.job||u;
   ownSave('EMB job '+j.doc+' '+j.kind+(u.multi?' '+u.part:'')+' done mark undone',d=>{const e=d.jobs[j.key];if(!e)return false;
+    if(u.sample){const r=partRec(e,u);delete r.doneAt;delete r.doneBy;delete r.doneQty;delete r.waste;delete r.doneLog;return true}   // v0.14
     if(u.multi){if(e.doneAt)j.units.forEach(x=>{if(x.key===u.key)return;const p=partRec(e,x);if(!hasOwn(p,'doneAt')){p.doneAt=e.doneAt;p.doneBy=e.doneBy||''}});   // the other products stay done
       const r=partRec(e,u);r.doneAt='';delete r.doneBy;delete r.doneQty;delete r.waste;delete r.doneLog}
     delete e.doneAt;delete e.doneBy;if(!u.multi){delete e.doneQty;delete e.waste;delete e.doneLog}return true},ok=>{if(ok){build();render()}})}
@@ -1117,7 +1295,7 @@ function renderDone(){
   const list=applyFilter(UNITS.filter(u=>u.status==='done')).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
   return `<div class="card"><h2>Done, awaiting despatch <span class="r">${list.length} jobs · a row per product · a job leaves when Sage shows it despatched</span></h2>${filterBar()}
   <table><thead><tr><th>Order</th><th>Customer</th><th>Job</th><th>Garments</th><th>Machine</th><th>Done</th><th></th></tr></thead><tbody>
-  ${list.map(u=>`<tr><td>${soCell(u)}${u.multi?`<div><span class="pill p-grey">${esc(u.part)}</span>${u.job.doneAt?'':' <span class="muted">other products of this order not done yet</span>'}</div>`:''}</td><td>${esc(u.cust)}</td><td>${kindPill(u.kind)}${logoCell(u)}${trCell(u)}</td><td>${linesCell(u)}</td><td>${esc(u.machineList)}</td><td>${fdt(u.doneAt)}${u.doneBy?' · '+esc(u.doneBy):''}${u.waste?`<div class="muted">${u.waste} waste · done in ${u.doneLog.length} parts</div>`:u.doneLog.length>1?`<div class="muted">done in ${u.doneLog.length} parts</div>`:''}${u.trOff?`<div class="muted">transfers written off ${fdt(u.trOff.at)}${u.trOff.file?' · '+esc(u.trOff.file):''}${can('pick')?` <a href="#" class="rm" onclick="event.preventDefault();trUndoOff('${esc(u.jobKey)}')">undo</a>`:''}</div>`:''}</td><td>${can('emb')&&!(u.src==='planner'&&u.logDoneAt)?`<button class="btn btn-grey btn-sm" onclick="undoDone('${esc(u.key)}')">Undo</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="msg">Nothing done yet.</td></tr>'}</tbody></table>
+  ${list.map(u=>`<tr><td>${soCell(u)}${u.sample?`<div><span class="pill p-samp">Sample #${u.sample.id}</span></div>`:''}${u.multi?`<div><span class="pill p-grey">${esc(u.part)}</span>${u.job.doneAt?'':' <span class="muted">other products of this order not done yet</span>'}</div>`:''}</td><td>${esc(u.cust)}</td><td>${kindPill(u.kind)}${logoCell(u)}${trCell(u)}</td><td>${u.sample?sampleCell(u):linesCell(u)}</td><td>${esc(u.machineList)}</td><td>${fdt(u.doneAt)}${u.doneBy?' · '+esc(u.doneBy):''}${u.waste?`<div class="muted">${u.waste} waste · done in ${u.doneLog.length} parts</div>`:u.doneLog.length>1?`<div class="muted">done in ${u.doneLog.length} parts</div>`:''}${u.trOff?`<div class="muted">transfers written off ${fdt(u.trOff.at)}${u.trOff.file?' · '+esc(u.trOff.file):''}${can('pick')?` <a href="#" class="rm" onclick="event.preventDefault();trUndoOff('${esc(u.jobKey)}')">undo</a>`:''}</div>`:''}</td><td>${can('emb')&&!(u.src==='planner'&&u.logDoneAt)?`<button class="btn btn-grey btn-sm" onclick="undoDone('${esc(u.key)}')">Undo</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="msg">Nothing done yet.</td></tr>'}</tbody></table>
   <div class="status">An order with several products is released to the Order tracker (Can ship) once every product is Done.</div></div>`;
 }
 function renderLogos(){
@@ -1164,7 +1342,7 @@ function putLogoImage(id,file,cb){
 /* ── v0.8 plan: machines by working day ─────────────────────────────────── */
 let DRAG=null;
 function planDays(){const out=[];let d=today();if(!isWorkDay(d))d=addWorkDays(d,1);out.push(d);for(let i=1;i<SET.planDays;i++){d=addWorkDays(d,1);out.push(d)}return out}
-function planJobs(){return UNITS.filter(u=>u.status!=='done'&&u.actioned)}   // v0.10: one chip per product of an order
+function planJobs(){return UNITS.filter(u=>u.status!=='done'&&u.released)}   // v0.10: one chip per product of an order
 // minutes of each job on each machine for each day; a planned day before today counts as today (carried over)
 function planGrid(){
   const days=planDays(),t0=days[0],key=iso;const grid={};MACHINES.forEach(m=>{grid[m.id]={}});const cap=Math.round((SET.hoursDay||7.5)*60);
@@ -1180,7 +1358,7 @@ function planGrid(){
 function chip(j,mid,draggable){
   const mins=mid&&mid!=='?'?j.minutesBy[mid]:j.minutes;
   return `<div class="chip ${j.kind==='Transfer'?'tr':''} ${j.planLate||j.late?'jlate':''} ${j.stitches>0?'':'nost'} ${j.embHold?'hold':''}" draggable="${draggable?'true':'false'}" ondragstart="dragStart(event,'${esc(j.key)}')" ondragend="dragEnd(event)" onclick="openPlanJob('${esc(j.key)}')" title="${j.embHold?'ON HOLD: '+esc(j.embHold.reason||'')+' · ':''}${esc(j.cust)}${j.multi?' · '+esc(j.part)+' ('+esc(j.desc)+')':''} · ${j.qty} garments · due ${fdl(j.due)}${j.stitches>0?' · '+j.stitches+' stitches':' · no stitch count yet'}${j.planCarried?' · carried over from '+fdl(j.planDay):''}${Object.keys(j.machines).length>1?' · split: '+esc(j.machineList):''}">
-   <b>${esc(j.src==='sage'?j.doc:j.ref)} <span class="muted">${j.kind==='Transfer'?'TR':'EMB'}</span></b>${esc((j.cust||'').slice(0,26))}<br><span class="muted">${j.multi?'<span class="code">'+esc(j.part)+'</span> · ':''}${j.qty} pcs · ${mins?mins+' min':'? min'} · due ${fdl(j.due)}${j.planCarried?' · <span style="color:var(--amber)">carried</span>':''}${j.pickState==='all'?' · picked':''}${j.embHold?' · <span style="color:#880e4f">ON HOLD</span>':j.doneQty?' · '+j.doneQty+'/'+j.qty+' done':''}</span>
+   <b>${esc(j.src==='sage'?j.doc:j.ref)} <span class="muted">${j.sample?'SAMPLE':j.kind==='Transfer'?'TR':'EMB'}</span></b>${esc((j.cust||'').slice(0,26))}<br><span class="muted">${j.multi?'<span class="code">'+esc(j.part)+'</span> · ':''}${j.qty} pcs · ${mins?mins+' min':'? min'} · due ${fdl(j.due)}${j.planCarried?' · <span style="color:var(--amber)">carried</span>':''}${j.pickState==='all'?' · picked':''}${j.embHold?' · <span style="color:#880e4f">ON HOLD</span>':j.doneQty?' · '+j.doneQty+'/'+j.qty+' done':''}</span>
    ${draggable&&mid?`<span class="x" title="Take off the plan" onclick="event.stopPropagation();unplan('${esc(j.key)}')">✕</span>`:''}</div>`;
 }
 function renderPlan(){
@@ -1214,7 +1392,7 @@ function setPlan(k,mid,day){const u=unitOf(k);if(!u||!can('emb'))return;const j=
   const split=Object.keys(u.machines).length>1;
   ownSave('EMB job '+j.doc+' '+j.kind+(u.multi?' '+u.part:'')+' planned '+day+(split?'':' on machine '+mid),d=>{const r=partRec(jobRec(d,j),u);r.planDay=day;r.planAt=new Date().toISOString();r.planBy=who();
     if(!split&&mid&&mid!=='?'){r.machines={[mid]:u.qty};delete r.machine;r.machineAt=new Date().toISOString()}return true},ok=>{if(ok){build();render()}})}
-function unplan(k){const u=unitOf(k);if(!u||!can('emb'))return;const j=u.job||u;ownSave('EMB job '+j.doc+' '+j.kind+(u.multi?' '+u.part:'')+' taken off the plan',d=>{const e=d.jobs[j.key];if(!e)return false;const r=partRec(e,u);if(u.multi)r.planDay='';else delete e.planDay;return true},ok=>{if(ok){build();render()}})}
+function unplan(k){const u=unitOf(k);if(!u||!can('emb'))return;const j=u.job||u;ownSave('EMB job '+j.doc+' '+j.kind+(u.multi?' '+u.part:'')+' taken off the plan',d=>{const e=d.jobs[j.key];if(!e)return false;const r=partRec(e,u);if(u.multi||u.sample)r.planDay='';else delete e.planDay;return true},ok=>{if(ok){build();render()}})}
 function openPlanJob(k){const u=unitOf(k)||{};FILTER.q=u.doc||'';FILTER.tile=u.machine||'';TAB='emb';OPEN=k;lsSet(LS_TAB,TAB);render()}
 // put every unplanned job on a machine (its own, else the least-loaded 6-head machine, DTF twin press for transfers) on the first day with room, earliest due first
 function autoPlan(){
@@ -1248,6 +1426,7 @@ function renderSettings(){
   <div class="field"><label>Working days shown on the Plan tab</label><input id="s_pd" type="number" value="${SET.planDays}"></div>
   <div class="field"><label>Closed from (shutdown, not working days)</label><input id="s_cf" type="date" value="${esc(SET.closeFrom||'')}"></div>
   <div class="field"><label>Closed to</label><input id="s_ct" type="date" value="${esc(SET.closeTo||'')}"></div>
+  <div class="field"><label>Chase an unapproved logo sample after (days)</label><input id="s_sc" type="number" min="1" value="${SET.sampleChase||7}"></div>
   <div class="field"><label>Write-off file: Sage location</label><input id="s_woloc" value="${esc(SET.woLoc)}"></div>
   <div class="field"><label>Write-off file: write-off category</label><input id="s_wocat" value="${esc(SET.woCat)}"></div></div>
   <div class="field" style="margin-top:12px"><label>Placement lists per garment type (shared with every PC; code prefix: placements, one line each; * = any other code)</label><textarea id="s_places" style="min-height:160px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">${esc(Object.entries(placesAll()).map(([k,v])=>k+': '+v.join(', ')).join('\n'))}</textarea><div class="actions" style="margin-top:6px"><button class="btn btn-grey btn-sm" onclick="savePlaces()">Save placement lists</button><span class="muted">used on the job form: the sales rep picks a placement per product, or Other</span></div></div>
@@ -1272,7 +1451,7 @@ function savePlaces(){if(!can('settings')){alert('Sign in as the EMB manager to 
   ownSave('EMB placement lists',d=>{d.places=P;return true},ok=>{if(ok){build();render()}})}
 function saveIgnore(){if(!can('settings')){alert('Sign in as the EMB manager to change settings.');return}const L=[...new Set(val('s_ignore').split(/[\n,;\s]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))];
   ownSave('EMB ignored codes',d=>{d.ignore=L;return true},ok=>{if(ok){build();render()}})}
-function saveSet(){if(!can('settings')){alert('Sign in as the EMB manager to change settings.');return}SET={spm:+val('s_spm')||900,setup:+val('s_setup')||10,leadTib:+val('s_lt')||10,leadOH:+val('s_lo')||7,woLoc:val('s_woloc')||'HOME',woCat:val('s_wocat')||'Manual Reduction',hoursDay:+val('s_hd')||7.5,planDays:Math.min(20,Math.max(5,+val('s_pd')||10)),closeFrom:val('s_cf'),closeTo:val('s_ct')};lsSet(LS_SET,SET);build();render()}
+function saveSet(){if(!can('settings')){alert('Sign in as the EMB manager to change settings.');return}SET={spm:+val('s_spm')||900,setup:+val('s_setup')||10,leadTib:+val('s_lt')||10,leadOH:+val('s_lo')||7,woLoc:val('s_woloc')||'HOME',woCat:val('s_wocat')||'Manual Reduction',hoursDay:+val('s_hd')||7.5,planDays:Math.min(20,Math.max(5,+val('s_pd')||10)),closeFrom:val('s_cf'),closeTo:val('s_ct'),sampleChase:+val('s_sc')||7};lsSet(LS_SET,SET);build();render()}
 
 /* ── EMB works order as an editable Excel (the embroidery form layout) ──── */
 function loadExcelJS(){return window.ExcelJS?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('ExcelJS did not load'));document.head.appendChild(sc)})}
@@ -1312,11 +1491,11 @@ async function excelWO(k){
 }
 
 /* ── EMB works order print ──────────────────────────────────────────────── */
-function printJobs(keys){
-  const js=[...new Set(keys.map(k=>jobOf(k)).filter(Boolean))];if(!js.length)return;
-  document.getElementById('print').innerHTML=js.map(wop).join('');
+function printJobs(keys){   // v0.14: a sample row prints its own sample works order
+  const us=[],seen=new Set();keys.map(k=>unitOf(k)).filter(Boolean).forEach(u=>{const id=u.sample?u.key:u.jobKey;if(seen.has(id))return;seen.add(id);us.push(u)});if(!us.length)return;
+  document.getElementById('print').innerHTML=us.map(u=>u.sample?sampleWop(u):wop(u.job||u)).join('');
   window.print();
-  if(can('orders')||can('emb')||can('stock'))ownSave('EMB WO printed '+js.map(j=>j.doc).join(', '),d=>{let n=0;js.forEach(j=>{const e=d.jobs[j.key]||(d.jobs[j.key]={co:j.co,so:j.doc,kind:j.kind,cust:j.cust});e.printedAt=new Date().toISOString();n++});return n>0},ok=>{if(ok){build();render()}});
+  if(can('orders')||can('emb')||can('stock'))ownSave('EMB WO printed '+us.map(u=>u.sample?u.sample.ref:u.doc).join(', '),d=>{let n=0;us.forEach(u=>{const j=u.job||u;const e=d.jobs[j.key]||(d.jobs[j.key]={co:j.co,so:j.doc,kind:j.kind,cust:j.cust});(u.sample?partRec(e,u):e).printedAt=new Date().toISOString();n++});return n>0},ok=>{if(ok){build();render()}});
 }
 function wop(j){
   return `<div class="wop"><div class="hd"><div><h1>${j.kind==='EMB'?'Embroidery':'Transfer'} works order</h1><div>${j.co==='TIBARD'?'Tibard':'Oliver Harvey'} · printed ${fdt(new Date().toISOString())}</div></div><div class="k">${esc(j.src==='sage'?'SO '+j.doc:j.ref)}</div></div>

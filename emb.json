@@ -914,6 +914,25 @@
    "logo": "Ego Restaurants logo",
    "place": "Left chest",
    "logoId": "TIB-L0001"
+  },
+  "OLIVER HARVEY|118940|EMB": {
+   "co": "OLIVER HARVEY",
+   "so": "118940",
+   "kind": "EMB",
+   "cust": "Alliance Disposables Ltd",
+   "samples": [
+    {
+     "id": 1,
+     "ref": "OH-118940-S1",
+     "note": "Navy thread, 100mm logo",
+     "art": "approvals/OH-118940-S1-artwork.png",
+     "sentAt": "2026-12-22T15:40:08.877Z",
+     "sentBy": "Admin"
+    }
+   ],
+   "actionedAt": "2026-12-22T15:40:08.877Z",
+   "actionedBy": "Admin",
+   "promisedAt": "2027-01-12"
   }
  },
  "logos": [
@@ -1038,7 +1057,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-22T09:51:52.147Z",
+ "savedAt": "2026-12-22T15:40:08.878Z",
  "users": [
   {
    "key": "emb",
@@ -1085,7 +1104,7 @@
    ]
   }
  ],
- "ver": "0.13.1",
+ "ver": "0.14",
  "manual": [],
  "tcodes": [],
  "logoSeq": {

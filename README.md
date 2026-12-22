@@ -85,6 +85,7 @@ approvedAt/By, rejectedAt/By, rejectReason}; files in `approvals/<ref>-artwork.p
 A library logo made at approval carries `approvedAt`, `approvedForm`, `approvedSO`. Brand images for the form: `brand/`.
 
 ## Changelog
+- v0.14.1 (22 Dec 2026) Luke's testing: EMB queue pill "no pick · new logo"; approval form shows only customer, order number and sales contact; a resample needs a new logo image; rejected samples hidden once one is approved; approval always saves the artwork as a library logo (marked approved in "Use a saved logo") and puts the order back to needs action with the logo on it, so Move to Actioned shows and the New logo approval button drops away.
 - v0.14 (22 Dec 2026) **New logo approval.** Orders tab (row button and in the job): *New logo approval* opens a sample comment box with
   an optional digitised-logo upload; *Send logo to EMB* actions the order, marks it waiting for approval and puts a **Sample** row straight in
   the EMB queue (nothing to pick: scrap fabric). The order's own garments are held off the pick list, EMB queue and plan until approved, and

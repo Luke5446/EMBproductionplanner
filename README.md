@@ -79,8 +79,22 @@ Works order files: `wo/<TIB|OH>-<SO>-<kind>-<file name>`. `users[]`: key, name, 
 Transfer stock (v0.7): `jobs[key].trMode` (so | writeoff | none), `trModeAt/By`, `transfers[]` = {code, desc, qty, at, by}
 (typed codes only; SO lines are read from the paste), `trOffAt/By/File` once the write-off file is made.
 `tcodes[]` = {co, acct, cust, code, desc, at}: transfer codes remembered per customer.
+New logo approval (v0.14): `jobs[key].samples[]` = {id, ref `<TIB|OH>-<SO>-S<n>`, note, art, sentAt/By, stitches, machines, machineAt,
+planDay, printedAt, embHold, doneQty, waste, doneLog[], doneAt/By, photo, photoAt, form, formAt/By, signed, signedAt/By,
+approvedAt/By, rejectedAt/By, rejectReason}; files in `approvals/<ref>-artwork.png | -photo.jpg | -approval-form.html | -signed.jpg|pdf`.
+A library logo made at approval carries `approvedAt`, `approvedForm`, `approvedSO`. Brand images for the form: `brand/`.
 
 ## Changelog
+- v0.14 (22 Dec 2026) **New logo approval.** Orders tab (row button and in the job): *New logo approval* opens a sample comment box with
+  an optional digitised-logo upload; *Send logo to EMB* actions the order, marks it waiting for approval and puts a **Sample** row straight in
+  the EMB queue (nothing to pick: scrap fabric). The order's own garments are held off the pick list, EMB queue and plan until approved, and
+  its EMB due date shows *after approval* (= approval date + lead time). The EMB room prints a sample WO, types the stitch count, picks a
+  machine and marks it Done = *sample complete* on the Actioned tab (light yellow row, kept in today's list). Sales then upload the sample
+  photo, **Make approval form** (opens to print / save as PDF for the customer, Tibard or Oliver Harvey logo, terms; a copy is saved in
+  `approvals/`), upload the signed form and **Mark approved** (refused without the signed form; offers to put the sample artwork on the
+  order as its library logo with the sample's stitch count), or **Resample** (reason asked; a new sample row starts again). Orders rows are
+  orange while a sample waits and yellow once it is unapproved for 7 days after the sample was finished (Settings: *Chase an unapproved logo
+  sample after*) = chase the customer.
 - v0.11.1 (18 Dec 2026) Job rows are tinted light red when on hold and light orange when part done (EMB queue, Actioned and Orders tabs).
 - v0.11 (18 Dec 2026) **Done needs the job picked first**: the EMB room cannot mark a job done until the warehouse has marked its garments picked (no bypass). **Hold / Release** on a job in the EMB queue or on a machine, with a reason (artwork query, waiting on a replacement...): the job stays on its machine, sorts to the bottom, shows on the tile and the plan chip, and the auto-plan skips it. **Done asks for the quantity**: the box is prefilled with what is left, plus a waste box for damaged garments; a job with garments still to do stays on the machine as *Part done* (`doneQty`, `waste`, `doneLog[]`) and is Done once the whole quantity is through. Undo clears the part-done marks too.
 - v0.10.4 (18 Dec 2026) Works order upload removed from the job form (files already on older jobs are still shown). A job needs a logo on it: **Move to Actioned** saves the form (logos, placements, thread colours, notes) and actions in one go, and refuses with no logo (no bypass). Beside the **all products** tick a **same placement on all** select puts every product on one placement.

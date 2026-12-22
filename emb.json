@@ -1071,7 +1071,8 @@
      "note": "Test navy thread",
      "art": "approvals/OH-119061-S1-artwork.png",
      "sentAt": "2026-12-22T16:35:38.458Z",
-     "sentBy": "Admin"
+     "sentBy": "Admin",
+     "stitches": 1000
     }
    ],
    "actionedAt": "2026-12-22T16:35:38.458Z",
@@ -1217,7 +1218,7 @@
    "approvedSO": "118951"
   }
  ],
- "savedAt": "2026-12-22T16:35:38.458Z",
+ "savedAt": "2026-12-22T16:35:57.510Z",
  "users": [
   {
    "key": "emb",

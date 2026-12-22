@@ -1106,19 +1106,24 @@
    "logos": [
     {
      "name": "Compass Contract Services (UK) Ltd logo",
-     "place": "",
+     "place": "Centre bib",
      "logoId": "OH-L0007",
      "parts": [
       "OHAPP063015KPLN"
      ],
-     "places": {},
+     "places": {
+      "OHAPP063015KPLN": "Centre bib"
+     },
      "stitches": 1000
     }
    ],
    "logo": "Compass Contract Services (UK) Ltd logo",
-   "place": "",
+   "place": "Centre bib",
    "logoId": "OH-L0007",
-   "sampleActionedAt": "2026-12-22T16:35:38.458Z"
+   "sampleActionedAt": "2026-12-22T16:35:38.458Z",
+   "notes": "",
+   "actionedAt": "2026-12-22T16:38:48.607Z",
+   "actionedBy": "Admin"
   }
  },
  "logos": [
@@ -1275,7 +1280,7 @@
    "approvedSO": "119061"
   }
  ],
- "savedAt": "2026-12-22T16:38:02.081Z",
+ "savedAt": "2026-12-22T16:38:48.607Z",
  "users": [
   {
    "key": "emb",

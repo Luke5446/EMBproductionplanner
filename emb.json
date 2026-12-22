@@ -956,6 +956,14 @@
      "rejectedAt": "2026-12-22T15:49:53.772Z",
      "rejectedBy": "Admin",
      "rejectReason": "Change in colour"
+    },
+    {
+     "id": 2,
+     "ref": "OH-118940-S2",
+     "note": "Navy thread, 100mm logo\nChange for sample 2: Change in colour to green",
+     "art": "",
+     "sentAt": "2026-12-22T15:50:08.508Z",
+     "sentBy": "Admin"
     }
    ],
    "actionedAt": "2026-12-22T15:40:08.877Z",
@@ -1085,7 +1093,7 @@
    "stitchesAt": "2026-12-21T09:37:21.832Z"
   }
  ],
- "savedAt": "2026-12-22T15:49:53.772Z",
+ "savedAt": "2026-12-22T15:50:08.508Z",
  "users": [
   {
    "key": "emb",

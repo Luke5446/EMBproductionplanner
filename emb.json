@@ -1123,7 +1123,16 @@
    "sampleActionedAt": "2026-12-22T16:35:38.458Z",
    "notes": "",
    "actionedAt": "2026-12-22T16:38:48.607Z",
-   "actionedBy": "Admin"
+   "actionedBy": "Admin",
+   "picks": {
+    "OH-SO-32906917": {
+     "qty": 6,
+     "at": "2026-12-22T16:39:16.557Z",
+     "by": "Admin",
+     "code": "OHAPP063015KPLN",
+     "cust": "Compass Contract Services (UK) Ltd"
+    }
+   }
   }
  },
  "logos": [
@@ -1280,7 +1289,7 @@
    "approvedSO": "119061"
   }
  ],
- "savedAt": "2026-12-22T16:38:48.607Z",
+ "savedAt": "2026-12-22T16:39:16.557Z",
  "users": [
   {
    "key": "emb",

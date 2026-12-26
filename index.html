@@ -125,22 +125,31 @@ tr.job.rsampa{background:#fffbdc}tr.job.rsampa:hover,tr.job.rsampa.open{backgrou
 /* v0.8 (17 Dec 2026): Plan tab - machines by working day, drag jobs onto a machine/day, capacity per machine per day,
    auto-plan by due date; Logo library - every logo gets an ID (TIB-L0001 / OH-L0001) for the customer portals, image
    stored in logos/<id>.png in this repo, shown on the job, Excel WO and print; #so=<SO> link opens the order's job. */
-const VER='0.14.2';   // v0.14.2 (22 Dec 2026): the sample WO print embeds the uploaded artwork (read through the GitHub API, so it prints before Pages has published it) and waits for images to load before printing   // v0.14.1 (22 Dec 2026, Luke's testing): EMB queue pill 'no pick · new logo'; approval form shows only customer, order number and sales contact (a logo can go on any product); a resample must have a new logo image uploaded (size changes); once a sample is approved the rejected ones are hidden; approval always saves the artwork as a library logo (marked approved in 'Use a saved logo') and puts the order back to needs action with the logo on it, so Move to Actioned shows and the New logo approval button drops away   // v0.14 (22 Dec 2026): new logo approval - Orders tab 'New logo approval' opens a sample comment box (+ artwork upload); 'Send logo to EMB' actions the order, holds its garments off the pick list / EMB queue and puts a Sample row straight in the EMB queue (no pick); the EMB room prints a sample WO, types stitches, picks a machine and marks it Done = 'sample complete' on the Actioned tab; sales upload the sample photo, make the approval form (Tibard / OH logo, terms; copy kept in approvals/), upload the signed form (required) and mark approved; Resample starts again; the EMB lead time runs from the approval date; Orders rows orange while a sample waits, yellow after 7 days (Settings) = chase; Actioned rows light yellow   // v0.13.1 (21 Dec 2026): a Sage free-text line saying ALL / every / each garment has the logo (SO 874534 'ALL TO HAVE MTC LOGO WORKWEAR') puts every garment line on the EMB job, not just the line above it   // v0.13 (21 Dec 2026): Actioned tab drill-down is view only (Undo only; edits on the Orders tab); Undo actioned refused while any garment is picked (unpick first); red 'pulled back' flag on the EMB queue + Orders when an order already on a machine is un-actioned (EMB room presses OK); promise date changed on a planned job tinted red with a banner listing machine + planned day (re-print the WO, re-plan)   // v0.12 (21 Dec 2026): job form - thread colours box removed (notes only), EMB WO buttons only in the EMB queue (Excel + PDF/print), garment table hidden once a logo is on the order (Show garment detail link); free-gift codes ignored (Settings > Codes to ignore, default OHAIRFRESHENER31 + OHSHARPIE03); EMB queue drill-down is view only (no logo/placement edits); Back to queue button under Hold takes a job off its machine and plan   // v0.11.1: rows tinted red when on hold, orange when part done   // v0.11: Done needs the job picked first (no bypass); On hold / Release on a machine with a reason (held jobs are skipped by auto-plan); Done takes a quantity + waste, a part-done job stays on the machine for the rest   // v0.10.4:    // v0.10.4: works order upload removed (logos only); Move to Actioned saves the form and needs a logo (no bypass); 'same placement on all' beside the all-products tick   // v0.10.3: logos on the order: Add logo (upload + name, library ID), tick products per logo, placement per product from the garment-type list (Settings) or Other   // v0.10.2: logos per product on the job form (untick 'same logos on every product'); stitch boxes per product's logos in the EMB queue; 'whole order' machine select removed   // v0.10.1: a job needs a logo OR a works order file (not a file per garment) before Move to Actioned stops asking   // v0.10: several logos per job with a stitch count each (jobs[key].logos[]); EMB queue / Plan / Done work per product of an order (marks under jobs[key].parts[base]), 'whole order' on one machine; sales press Actioned (nothing actioned automatically)   // v0.9.3: Undo on pick history rows   // v0.9.2: Actioned tab shows today's actioned jobs; earlier ones in a dated, searchable history below   // v0.9.1: pick list shows jobs already on a machine (bug: they fell between the lists); machine tiles redesigned; pick history with date + search   // v0.9: EMB queue lists only jobs not yet on a machine; a machine tile opens that machine's list, where Done lives; Actioned tab shows the machine; pick list keeps jobs already on a machine until picked   // v0.8.2: Orders tab sorts by Ordered / Promised / Due on a header click; wider layout that follows the browser zoom   // v0.8.1: Orders tab shows the Sage order date and promised date as their own columns
-const SOP_URL='https://luke5446.github.io/SOPtracker/data.json';
-const PP_URL='https://luke5446.github.io/Tibard-Productionplan/data.json';
-const PP_HTML='https://luke5446.github.io/Tibard-Productionplan/index.html';
-const SP_URL='https://luke5446.github.io/Tibard-Stock-Planner/data.json';
-const WH_URL='https://luke5446.github.io/Tibard-Cutlog/warehouse.json';
-const BIN_URL='https://luke5446.github.io/Binfinder/stock.csv';
+const VER='0.15';   // v0.15 (26 Dec 2026): runs on the staff portal (site server) – under /apps/EMBproductionplanner/ emb.json is read from and saved to the portal's data store, uploaded files (logos, artwork, approval forms) go to the portal's file store, feeds come from /feeds/, and the portal login replaces the PIN and the token (areas by portal role); GitHub Pages unchanged   // v0.14.2 (22 Dec 2026): the sample WO print embeds the uploaded artwork (read through the GitHub API, so it prints before Pages has published it) and waits for images to load before printing   // v0.14.1 (22 Dec 2026, Luke's testing): EMB queue pill 'no pick · new logo'; approval form shows only customer, order number and sales contact (a logo can go on any product); a resample must have a new logo image uploaded (size changes); once a sample is approved the rejected ones are hidden; approval always saves the artwork as a library logo (marked approved in 'Use a saved logo') and puts the order back to needs action with the logo on it, so Move to Actioned shows and the New logo approval button drops away   // v0.14 (22 Dec 2026): new logo approval - Orders tab 'New logo approval' opens a sample comment box (+ artwork upload); 'Send logo to EMB' actions the order, holds its garments off the pick list / EMB queue and puts a Sample row straight in the EMB queue (no pick); the EMB room prints a sample WO, types stitches, picks a machine and marks it Done = 'sample complete' on the Actioned tab; sales upload the sample photo, make the approval form (Tibard / OH logo, terms; copy kept in approvals/), upload the signed form (required) and mark approved; Resample starts again; the EMB lead time runs from the approval date; Orders rows orange while a sample waits, yellow after 7 days (Settings) = chase; Actioned rows light yellow   // v0.13.1 (21 Dec 2026): a Sage free-text line saying ALL / every / each garment has the logo (SO 874534 'ALL TO HAVE MTC LOGO WORKWEAR') puts every garment line on the EMB job, not just the line above it   // v0.13 (21 Dec 2026): Actioned tab drill-down is view only (Undo only; edits on the Orders tab); Undo actioned refused while any garment is picked (unpick first); red 'pulled back' flag on the EMB queue + Orders when an order already on a machine is un-actioned (EMB room presses OK); promise date changed on a planned job tinted red with a banner listing machine + planned day (re-print the WO, re-plan)   // v0.12 (21 Dec 2026): job form - thread colours box removed (notes only), EMB WO buttons only in the EMB queue (Excel + PDF/print), garment table hidden once a logo is on the order (Show garment detail link); free-gift codes ignored (Settings > Codes to ignore, default OHAIRFRESHENER31 + OHSHARPIE03); EMB queue drill-down is view only (no logo/placement edits); Back to queue button under Hold takes a job off its machine and plan   // v0.11.1: rows tinted red when on hold, orange when part done   // v0.11: Done needs the job picked first (no bypass); On hold / Release on a machine with a reason (held jobs are skipped by auto-plan); Done takes a quantity + waste, a part-done job stays on the machine for the rest   // v0.10.4:    // v0.10.4: works order upload removed (logos only); Move to Actioned saves the form and needs a logo (no bypass); 'same placement on all' beside the all-products tick   // v0.10.3: logos on the order: Add logo (upload + name, library ID), tick products per logo, placement per product from the garment-type list (Settings) or Other   // v0.10.2: logos per product on the job form (untick 'same logos on every product'); stitch boxes per product's logos in the EMB queue; 'whole order' machine select removed   // v0.10.1: a job needs a logo OR a works order file (not a file per garment) before Move to Actioned stops asking   // v0.10: several logos per job with a stitch count each (jobs[key].logos[]); EMB queue / Plan / Done work per product of an order (marks under jobs[key].parts[base]), 'whole order' on one machine; sales press Actioned (nothing actioned automatically)   // v0.9.3: Undo on pick history rows   // v0.9.2: Actioned tab shows today's actioned jobs; earlier ones in a dated, searchable history below   // v0.9.1: pick list shows jobs already on a machine (bug: they fell between the lists); machine tiles redesigned; pick history with date + search   // v0.9: EMB queue lists only jobs not yet on a machine; a machine tile opens that machine's list, where Done lives; Actioned tab shows the machine; pick list keeps jobs already on a machine until picked   // v0.8.2: Orders tab sorts by Ordered / Promised / Due on a header click; wider layout that follows the browser zoom   // v0.8.1: Orders tab shows the Sage order date and promised date as their own columns
+/* v0.15: the staff portal. Served under /apps/EMBproductionplanner/ on the site server the app keeps emb.json in the
+   portal's data store (GET/PUT /api/data/emb/emb with the signed-in user, If-Match on every save), uploaded files in
+   the portal's file store (PUT /api/files/emb/<path>, read back from /files/emb/<path>, which also serves the files
+   committed with the app), reads the other apps from /feeds/<repo>/<file>, and takes the user and what they may edit
+   from the portal login (PORTAL_AREAS by role) instead of a PIN and a token. The emb.json shape is unchanged; the copy
+   committed with the app seeds the store on the first open after the move. GitHub Pages works exactly as before. */
+const ON_PORTAL=/^\/apps\//.test(location.pathname), PORTAL_APP='emb';let PORTAL={me:null,access:'',etag:''};
+const feedUrl=f=>ON_PORTAL?'/feeds/'+f:'https://luke5446.github.io/'+f, appLink=(repo,qs)=>(ON_PORTAL?'/apps/'+repo+'/':'https://luke5446.github.io/'+repo+'/')+(qs||'');
+const PORTAL_AREAS={admin:['orders','pick','emb','stock','logos','settings','users'],emb:['emb','logos','settings','stock','pick'],sales:['orders','stock'],wm:['pick'],warehouse:['pick'],production:['orders'],technical:['orders']};
+const SOP_URL=feedUrl('SOPtracker/data.json');
+const PP_URL=feedUrl('Tibard-Productionplan/data.json');
+const PP_HTML=feedUrl('Tibard-Productionplan/index.html');
+const SP_URL=feedUrl('Tibard-Stock-Planner/data.json');
+const WH_URL=feedUrl('Tibard-Cutlog/warehouse.json');
+const BIN_URL=feedUrl('Binfinder/stock.csv');
 const OWN_REPO='Luke5446/EMBproductionplanner', OWN_FILE='emb.json';
-const OWN_API='https://api.github.com/repos/'+OWN_REPO+'/contents/', OWN_PAGES='https://luke5446.github.io/EMBproductionplanner/';
+const OWN_API='https://api.github.com/repos/'+OWN_REPO+'/contents/', OWN_PAGES=ON_PORTAL?'/files/'+PORTAL_APP+'/':'https://luke5446.github.io/EMBproductionplanner/';
 const BRAND_IMG={'TIBARD':'brand/tibard-logo.png','OLIVER HARVEY':'brand/oh-logo.png'},COMPANY={'TIBARD':'Tibard Ltd','OLIVER HARVEY':'Oliver Harvey Ltd'};   // v0.14: approval form header
 const LS_TOKEN='emb_token', LS_TAB='emb_tab', LS_SET='emb_settings', LS_USER='emb_user';
 const DEFAULT_USERS=[{"key":"emb","name":"EMB manager","role":"EMB room","pinHash":"0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c","edits":["emb","logos","settings"]},{"key":"sales","name":"Sales office","role":"Sales office","pinHash":"edee29f882543b956620b26d0ee0e7e950399b1c4222f5de05e06425b4c995e9","edits":["orders"]},{"key":"warehouse","name":"Warehouse","role":"Warehouse","pinHash":"318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69","edits":["pick"]},{"key":"admin","name":"Admin","role":"Admin","pinHash":"9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0","edits":["orders","pick","emb","logos","settings","users"]}];
 let USER=lsGet(LS_USER,null);   // the signed-in user on this PC: {key,name,edits}
 // a share link ...#token=XXXX puts the token on this PC and clears the address bar
 let LINK_SO='';(function(){const m=/[#&?]so=([^&]+)/.exec(location.hash||location.search||'');if(m)LINK_SO=decodeURIComponent(m[1]).trim()})();   // v0.8: ...#so=875819 from the Order tracker opens that order's job
-(function(){const m=/[#&]token=([^&]+)/.exec(location.hash||'');if(m){try{localStorage.setItem(LS_TOKEN,decodeURIComponent(m[1]))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
+(function(){if(ON_PORTAL)return;const m=/[#&]token=([^&]+)/.exec(location.hash||'');if(m){try{localStorage.setItem(LS_TOKEN,decodeURIComponent(m[1]))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
 const MACHINES=[{id:'1',name:'Machine 1',heads:6},{id:'2',name:'Machine 2',heads:6},{id:'3',name:'Machine 3',heads:6},{id:'4',name:'Machine 4',heads:6},{id:'5',name:'Machine 5 (single head)',heads:1},{id:'DTF2',name:'DTF twin press',heads:2},{id:'DTF1',name:'DTF single press',heads:1}];
 const DEF_SET={spm:900,setup:10,leadTib:10,leadOH:7,woLoc:'HOME',woCat:'Manual Reduction',hoursDay:7.5,planDays:10,closeFrom:'2026-12-24',closeTo:'2027-01-03',sampleChase:7};   // v0.14 sampleChase: days after a logo sample is finished before an unapproved sample is flagged to chase   // closeFrom-closeTo: shutdown, not working days (same as the Order tracker)   // v0.8: hoursDay = machine hours per working day, planDays = working days shown on the Plan tab
 let SET=Object.assign({},DEF_SET,lsGet(LS_SET,{}));
@@ -243,8 +252,11 @@ function styleFor(code){
   return null;
 }
 function ownApply(j,sha,src){OWN.ok=true;OWN.err='';OWN.sha=sha||null;OWN.jobs=j.jobs||{};OWN.logos=j.logos||[];OWN.users=(j.users&&j.users.length)?j.users:DEFAULT_USERS;OWN.manual=j.manual||[];OWN.tcodes=j.tcodes||[];OWN.places=j.places||null;OWN.ignore=j.ignore||null;OWN.savedAt=j.savedAt||'';OWN.source=src;
-  if(USER){const u=OWN.users.find(x=>x.key===USER.key);if(!u){USER=null;lsSet(LS_USER,null)}else{USER={key:u.key,name:u.name,edits:u.edits||[]};lsSet(LS_USER,USER)}}}
+  if(USER&&!ON_PORTAL){const u=OWN.users.find(x=>x.key===USER.key);if(!u){USER=null;lsSet(LS_USER,null)}else{USER={key:u.key,name:u.name,edits:u.edits||[]};lsSet(LS_USER,USER)}}}
 function ownLoad(){
+  if(ON_PORTAL)return fetch('/api/data/emb/emb?t='+Date.now(),{cache:'no-store'}).then(r=>{if(r.status===404)return null;if(r.status===401){location.href='/?next='+encodeURIComponent(location.pathname+location.search);throw new Error('signed out')}if(!r.ok)throw new Error('portal said '+r.status);PORTAL.etag=r.headers.get('ETag')||'';return r.json()})
+    .then(j=>{if(j){ownApply(j,null,'portal');return}return ownPages().then(()=>{OWN.source='seed'})})   // nothing in the store yet: the emb.json committed with the app seeds it, the first save writes it to the store
+    .catch(e=>{OWN.ok=false;OWN.err=String(e.message||e)});
   const tok=token();
   if(tok)return fetch(OWN_API+OWN_FILE+'?t='+Date.now(),{headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json'},cache:'no-store'})
     .then(r=>{if(r.status===404)return{empty:true};if(!r.ok)throw new Error('GitHub said '+r.status+(r.status===401?' (token refused)':''));return r.json()})
@@ -255,16 +267,17 @@ function ownPages(){
   return getJSON(OWN_FILE).then(j=>ownApply(j,null,'pages')).catch(e=>{if(/404/.test(e.message)){ownApply({jobs:{}},null,'pages');return}OWN.ok=false;OWN.err=String(e.message||e)});
 }
 const b64e=s=>btoa(unescape(encodeURIComponent(s))), b64d=b=>decodeURIComponent(escape(atob((b||'').replace(/\s/g,''))));
-function token(){try{return localStorage.getItem(LS_TOKEN)||''}catch(e){return ''}}
+function token(){if(ON_PORTAL)return 'portal';try{return localStorage.getItem(LS_TOKEN)||''}catch(e){return ''}}   // v0.15: on the portal the login stands in for the token
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function can(area){return canWrite()&&!!USER&&(USER.edits||[]).includes(area)}
 async function signIn(){
+  if(ON_PORTAL){alert('On the staff portal you are signed in as '+(PORTAL.me?PORTAL.me.name:'a portal user')+'. What you can edit here is set by your portal role.');return}
   const pin=prompt('Enter your PIN');if(pin==null||!pin.trim())return;
   const h=await sha256(pin.trim());const u=OWN.users.find(x=>x.pinHash===h);
   if(!u){alert('PIN not recognised.');return}
   USER={key:u.key,name:u.name,edits:u.edits||[]};lsSet(LS_USER,USER);try{localStorage.setItem('emb_who',u.name)}catch(e){}render();
 }
-function signOut(){USER=null;lsSet(LS_USER,null);render()}
+function signOut(){if(ON_PORTAL){location.href='/';return}USER=null;lsSet(LS_USER,null);render()}
 async function changePin(key){
   const u=OWN.users.find(x=>x.key===(key||(USER&&USER.key)));if(!u)return;
   let h=null;
@@ -287,8 +300,9 @@ async function saveUser(key){
 }
 function removeUser(key){const u=OWN.users.find(x=>x.key===key);if(!u||!confirm('Remove '+u.name+'?'))return;ownSave('User '+u.name+' removed',d=>{const i=d.users.findIndex(x=>x.key===key);if(i<0)return false;d.users.splice(i,1);return true},ok=>{if(ok)render()})}
 let EDIT_USER=null;
-function canWrite(){return !!token()}
+function canWrite(){return ON_PORTAL?PORTAL.access==='edit':!!token()}
 function setupPC(){
+  if(ON_PORTAL)return;
   const cur=token();
   const t=prompt('Paste the GitHub token for this PC (the fine-grained token the warehouse and embroidery PCs use for the cutting log; it must be allowed to write '+OWN_REPO+').'+(cur?'\n\nLeave as (kept) to keep the one already here, or clear the box to remove it.':''),cur?'(kept)':'');
   if(t===null)return;
@@ -301,6 +315,19 @@ function ownSave(message,mutate,cb,attempt){
   if(!token()){alert('This PC has no token. Use "Set up this PC" first.');if(cb)cb(false);return}
   attempt=attempt||1;
   const again=()=>setTimeout(()=>ownSave(message,mutate,cb,attempt+1),attempt*1500);
+  if(ON_PORTAL){   // v0.15: the portal store – read the latest copy, apply the change, put it back with If-Match; a clash or a 5xx tries again
+    if(PORTAL.access!=='edit'){alert('Your portal login can view the EMB planner but not change it.');if(cb)cb(false);return}
+    const prep=d=>{d.jobs=d.jobs||{};d.logos=d.logos||[];if(!d.users||!d.users.length)d.users=JSON.parse(JSON.stringify(DEFAULT_USERS));d.manual=d.manual||[];d.tcodes=d.tcodes||[];return d};
+    fetch('/api/data/emb/emb?t='+Date.now(),{cache:'no-store'})
+      .then(r=>{if(r.status===404)return getJSON(OWN_FILE).catch(()=>({jobs:{},logos:[]})).then(d=>{PORTAL.etag='';return d});if(r.status>=500&&attempt<4){again();return null}if(!r.ok)throw new Error('portal said '+r.status);PORTAL.etag=r.headers.get('ETag')||'';return r.json()})
+      .then(d=>{if(!d)return null;d=prep(d);
+        const idsAdded=ensureLogoIds(d);
+        if(mutate(d)===false&&!idsAdded){ownApply(d,null,'portal');if(cb)cb(true);return null}
+        d.savedAt=new Date().toISOString();d.app='EMB production';d.ver=VER;d.savedBy=PORTAL.me?PORTAL.me.id:'portal';
+        const h={'Content-Type':'application/json'};if(PORTAL.etag)h['If-Match']=PORTAL.etag;
+        return fetch('/api/data/emb/emb',{method:'PUT',headers:h,body:JSON.stringify(d)}).then(r=>{if((r.status===409||r.status>=500)&&attempt<4){again();return null}if(r.status===403)throw new Error('your portal login is view only here');if(!r.ok)throw new Error('portal said '+r.status);PORTAL.etag=r.headers.get('ETag')||'';ownApply(d,null,'portal');if(cb)cb(true)})})
+      .catch(e=>{alert('Could not save: '+e.message+'\n\nNothing was lost - try again in a moment.');if(cb)cb(false)});
+    return}
   fetch(OWN_API+OWN_FILE+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'})
     .then(r=>{if(r.status===404)return{empty:true};if(r.status>=500&&attempt<4){again();return null}if(!r.ok)throw new Error('GitHub said '+r.status);return r.json()})
     .then(j=>{if(!j)return null;
@@ -317,6 +344,7 @@ function ownSave(message,mutate,cb,attempt){
 }
 // put a file (a works order PDF / image / xlsx) into wo/ in this repo
 function ownPutFile(path,bytesB64,message,cb){
+  if(ON_PORTAL){fetch('/api/files/emb/'+path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:bytesB64,message})}).then(r=>{if(!r.ok)throw new Error('portal said '+r.status);cb(true)}).catch(e=>{alert('Upload failed: '+e.message);cb(false)});return}   // v0.15
   fetch(OWN_API+path+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'}).then(r=>r.status===404?{}:r.ok?r.json():Promise.reject(new Error('GitHub said '+r.status)))
     .then(j=>{const body={message,content:bytesB64};if(j.sha)body.sha=j.sha;
       return fetch(OWN_API+path,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},ghHeaders()),body:JSON.stringify(body)})})
@@ -581,10 +609,10 @@ function render(){
   const live=JOBS.filter(j=>j.status!=='done');
   const counts={orders:live.filter(j=>j.src==='sage'&&(!j.actioned||j.sampNeedsSales)).length,pick:live.filter(j=>j.status==='ready'&&j.released).length,emb:UNITS.filter(u=>u.status!=='done'&&u.released&&(u.promiseChanged||(!u.machine&&u.pickState==='all'))).length,transfers:trToWriteOff().length+JOBS.filter(j=>j.trNeed).length};
   document.getElementById('nav').innerHTML=TABS.map(([id,n])=>`<button class="${TAB===id?'on':''}" onclick="go('${id}')">${n}${counts[id]?`<span class="badge">${counts[id]}</span>`:''}</button>`).join('');
-  const info=[];if(SOP.ok)info.push('Sage paste '+fdt(SOP.ts));if(OWN.source==='api')info.push('this PC can save');else if(canWrite()&&OWN.err)info.push('GitHub read failed: '+OWN.err);
+  const info=[];if(SOP.ok)info.push('Sage paste '+fdt(SOP.ts));if(OWN.source==='api'||(ON_PORTAL&&canWrite()))info.push(ON_PORTAL?'saving through the portal':'this PC can save');else if(canWrite()&&OWN.err)info.push('GitHub read failed: '+OWN.err);
   document.getElementById('hdrInfo').textContent=info.join(' · ');
-  document.getElementById('tokBtn').textContent=canWrite()?'PC set up ✓':'Set up this PC';
-  document.getElementById('userBox').innerHTML=USER?`<span class="sub">${esc(USER.name)}</span> <button class="btn btn-ghost btn-sm" onclick="changePin()">PIN</button> <button class="btn btn-ghost btn-sm" onclick="signOut()">Sign out</button>`:`<button class="btn btn-gold btn-sm" onclick="signIn()">Sign in</button>`;
+  const tb=document.getElementById('tokBtn');tb.textContent=canWrite()?'PC set up ✓':'Set up this PC';tb.style.display=ON_PORTAL?'none':'';
+  document.getElementById('userBox').innerHTML=ON_PORTAL?`<span class="sub">${esc(PORTAL.me?PORTAL.me.name:'')}${PORTAL.access==='edit'?'':' · view only'}</span> <button class="btn btn-ghost btn-sm" onclick="signOut()">Portal</button>`:USER?`<span class="sub">${esc(USER.name)}</span> <button class="btn btn-ghost btn-sm" onclick="changePin()">PIN</button> <button class="btn btn-ghost btn-sm" onclick="signOut()">Sign out</button>`:`<button class="btn btn-gold btn-sm" onclick="signIn()">Sign in</button>`;
   let h='';
   if(!SOP.ok)h+=`<div class="err">The Order tracker's data could not be read${SOP.err?' ('+esc(SOP.err)+')':''}. Jobs come from its daily Sage paste.</div>`;
   if(!PP.ok)h+=`<div class="warn">Production Plan not read${PP.err?' ('+esc(PP.err)+')':''}: works orders are missing.</div>`;
@@ -677,8 +705,8 @@ function jobDetail(j,ro){
     if(ro==='emb')h+=`<span class="muted">Logos, placements and notes are the sales office's (Orders / Actioned tabs).</span>`;
     if(ro==='actioned')h+=`<span class="muted">To change logos, placements or notes press Undo actioned, then edit it on the Orders tab.</span>`;
     if(j.pulledBack)h+=`<span class="pill p-late" title="${esc(j.pulledBack.by||'')} ${fdt(j.pulledBack.at)}">pulled back from ${esc(j.pulledBack.machines||'the machine')} ${fdt(j.pulledBack.at)}</span>`;
-  }else h+=woBtns+`<span class="muted">Works order ${esc(j.ref)} in the <a href="https://luke5446.github.io/Tibard-Productionplan/" target="_blank">Production Plan</a>${j.embOnly?' (EMB-only: picked from stock)':' (special make, being made)'}. Picks, machine and done marked here are kept in this app; the planner keeps its own marks.${j.style?' Logo and placement from its style record.':''}</span>`;
-  if(j.doc&&j.src!=='manual')h+=`<a class="muted" style="margin-left:auto" href="https://luke5446.github.io/SOPtracker/?so=${esc(j.doc)}" target="_blank">Open in Order tracker ↗</a>`;
+  }else h+=woBtns+`<span class="muted">Works order ${esc(j.ref)} in the <a href="${appLink('Tibard-Productionplan')}" target="_blank">Production Plan</a>${j.embOnly?' (EMB-only: picked from stock)':' (special make, being made)'}. Picks, machine and done marked here are kept in this app; the planner keeps its own marks.${j.style?' Logo and placement from its style record.':''}</span>`;
+  if(j.doc&&j.src!=='manual')h+=`<a class="muted" style="margin-left:auto" href="${appLink('SOPtracker','?so='+esc(j.doc))}" target="_blank">Open in Order tracker ↗</a>`;
   h+=`</div></div>`;
   return h;
 }
@@ -789,7 +817,7 @@ function actionJob(k){saveJob(k,true)}
 // the EMB manager has seen the new promise date
 function ackPromise(k){const j=jobOf(k);if(!j||!can('emb'))return;ownSave('EMB job '+j.doc+' '+j.kind+' new promise date seen',d=>{const e=d.jobs[k];if(!e)return false;e.promisedAt=iso(j.promised);return true},ok=>{if(ok){build();render()}})}
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
-function who(){let w='';try{w=localStorage.getItem('emb_who')||''}catch(e){}if(!w){w=prompt('Your name (kept on this PC, shown on the marks you make):','')||'';try{localStorage.setItem('emb_who',w)}catch(e){}}return w}
+function who(){if(ON_PORTAL&&PORTAL.me)return PORTAL.me.name;let w='';try{w=localStorage.getItem('emb_who')||''}catch(e){}if(!w){w=prompt('Your name (kept on this PC, shown on the marks you make):','')||'';try{localStorage.setItem('emb_who',w)}catch(e){}}return w}
 
 /* ── v0.14 new logo approval ────────────────────────────────────────────────
    A logo the customer has not seen embroidered yet must be sampled and approved before the EMB lead time starts.
@@ -869,7 +897,7 @@ function sampleRow(j,s,w){const k=j.key;const u=(j.sampleUnits||[]).find(x=>x.sa
 function sampleDetail(u){const j=u.job,s=u.sample;const e=can('emb');
   return `<div class="detail"><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">${s.art?`<a href="${esc(OWN_PAGES+s.art)}" target="_blank"><img class="sthumb" src="${esc(OWN_PAGES+s.art)}" style="max-height:140px;max-width:260px"></a>`:''}<div style="flex:1;min-width:260px"><div><b>Logo sample #${s.id}</b> for ${esc(j.cust)} · SO ${esc(j.doc)} · <span class="lid">${esc(s.ref)}</span></div><div class="muted">Sent to EMB ${fdt(s.sentAt)}${s.sentBy?' by '+esc(s.sentBy):''}${j.user?' · sales: '+esc(j.user):''}</div>${s.note?`<div class="sagetxt" style="white-space:pre-wrap;margin-top:4px">${esc(s.note)}</div>`:''}
    <div class="muted" style="margin-top:6px">Run one sample on scrap fabric (nothing to pick), type the stitch count, choose a machine, then mark it <b>Done</b>: the order goes back to the sales office as "sample complete" and they send it to the customer on the approval form. The order's garments (${esc(j.parts.map(p=>p.base+' × '+p.lines.reduce((a,l)=>a+l.out,0)).join(', '))}) stay off the pick list and EMB queue until the customer approves.</div></div></div>
-   <div class="actions">${e?`<button class="btn btn-grey" onclick="printJobs(['${esc(u.key)}'])" title="Print the sample works order, or Save as PDF">Sample WO (PDF / print)</button>`:''}${s.printedAt?`<span class="muted">printed ${fdt(s.printedAt)}</span>`:''}<a class="muted" style="margin-left:auto" href="https://luke5446.github.io/SOPtracker/?so=${esc(j.doc)}" target="_blank">Open in Order tracker ↗</a></div></div>`}
+   <div class="actions">${e?`<button class="btn btn-grey" onclick="printJobs(['${esc(u.key)}'])" title="Print the sample works order, or Save as PDF">Sample WO (PDF / print)</button>`:''}${s.printedAt?`<span class="muted">printed ${fdt(s.printedAt)}</span>`:''}<a class="muted" style="margin-left:auto" href="${appLink('SOPtracker','?so='+esc(j.doc))}" target="_blank">Open in Order tracker ↗</a></div></div>`}
 // shrink an image to max px on its long side; 'jpeg' for photos (white background), 'png' for artwork
 function shrinkTo(file,max,fmt){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);const d=fmt==='jpeg'?c.toDataURL('image/jpeg',0.85):c.toDataURL('image/png');URL.revokeObjectURL(u);res({b64:d.split(',')[1],dataUrl:d})};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('not an image'))};img.src=u})}
 function sendSample(k){const j=jobOf(k);if(!j||!can('orders')||j.src!=='sage')return;const note=val('s_note');const inp=document.getElementById('s_art');const f=inp&&inp.files&&inp.files[0];
@@ -1440,6 +1468,7 @@ function renderSettings(){
   <div class="msg">Feeds: Order tracker ${SOP.ok?'read ('+fdt(SOP.ts)+')':'<b>not read</b>'} · Production Plan ${PP.ok?'read ('+fdt(PP.savedAt)+')':'<b>not read</b>'} · style master ${BRAND.ok?BRAND.styles.length+' branded records':'<b>not read</b>'} · Stock Planner ${SP.ok?'read':'<b>not read</b>'} · warehouse log ${WH.ok?'read':'<b>not read</b>'} · BinFinder ${BIN.ok?BIN.map.size+' bins':'<b>not read</b>'} · emb.json ${OWN.ok?'read ('+(OWN.savedAt?fdt(OWN.savedAt):'empty')+', '+OWN.source+')':'<b>not read</b>'} · v${VER}</div></div>`;
 }
 function usersCard(){
+  if(ON_PORTAL)return `<div class="card"><h2>Users</h2><div class="status">On the staff portal people sign in with their portal login; what each person can edit here follows their portal role (Admin → Users in the portal). The PIN list below is only used on the GitHub Pages copy.</div></div>`;
   const admin=can('users');
   const eu=EDIT_USER==='new'?{key:'',name:'',edits:[]}:EDIT_USER?OWN.users.find(u=>u.key===EDIT_USER):null;
   let h=`<div class="card"><h2>Users and PINs <span class="r">everyone can view; a PIN unlocks editing of the areas below on a PC that holds the token</span></h2>
@@ -1498,6 +1527,7 @@ async function excelWO(k){
 // v0.14.2: a repo file as a data URL - through the GitHub API when this PC has a token (a file just uploaded is not on Pages yet), else from Pages
 async function repoFileData(path){
   if(!path)return '';
+  if(ON_PORTAL)return await toDataUrl(OWN_PAGES+path+'?t='+Date.now());   // v0.15: the portal file store serves it at once
   if(token()){try{const r=await fetch(OWN_API+path+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'});if(r.ok){const j=await r.json();if(j.content)return 'data:image/'+(/\.jpe?g$/i.test(path)?'jpeg':'png')+';base64,'+j.content.replace(/\s/g,'')}}catch(e){}}
   return await toDataUrl(OWN_PAGES+path+'?t='+Date.now());
 }
@@ -1521,7 +1551,14 @@ function wop(j){
   <div class="logo">${j.logoImg?`<img src="${esc(j.logoImg)}" alt="logo">`:'Logo image: attach or draw here'}</div>
   <div class="sign"><div>Picked by / date</div><div>Machine / operator</div><div>Checked / date</div></div></div>`;
 }
-loadAll();
+function portalInit(){   // v0.15: who is signed in and what they may edit, then the data
+  if(!ON_PORTAL)return Promise.resolve();
+  return fetch('/api/me',{cache:'no-store'}).then(r=>{if(r.status===401){location.href='/?next='+encodeURIComponent(location.pathname+location.search);throw new Error('signed out')}return r.json()}).then(m=>{
+    PORTAL.me=m;const a=(m.apps||[]).find(x=>x.id===PORTAL_APP);PORTAL.access=a?a.access:'';
+    const areas=PORTAL.access==='edit'?(PORTAL_AREAS[m.role]||['orders','pick','emb','stock','logos','settings']):[];
+    USER={key:'portal:'+m.id,name:m.name,edits:areas}}).catch(e=>{PORTAL.access='';USER=null});
+}
+portalInit().then(()=>loadAll());
 setInterval(()=>{if(document.visibilityState==='visible')loadAll()},15*60*1000);
 </script>
 </body>
